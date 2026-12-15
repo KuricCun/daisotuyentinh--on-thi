@@ -10,7 +10,8 @@ import {
 import { getQuestionWithContext, type QuestionWithContext } from '../data/exams';
 import { getExamMetaEn, getGroupEn, getQuestionEn } from '../data/exams/translations_en';
 import { BilingualMathText, BilingualText, useLanguage } from '../lib/i18n';
-import type { ChoiceKey, WrongBankEntry } from '../types/exam';
+import type { ChoiceKey, TopicId, WrongBankEntry } from '../types/exam';
+import { TopicStudyStrip } from './ExamPractice';
 import { HeroMathDecor } from './HeroMathDecor';
 
 interface WrongReviewProps {
@@ -18,6 +19,8 @@ interface WrongReviewProps {
   onMastered: (questionId: string) => void;
   onGoToExams: () => void;
   onGoToTheory: () => void;
+  onNavigateToTheory: (topicId: TopicId, subTab?: 'cards' | 'quiz') => void;
+  onNavigateToComputation: (topicId: TopicId) => void;
 }
 
 interface ActiveSessionItem {
@@ -30,6 +33,8 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
   onMastered,
   onGoToExams,
   onGoToTheory,
+  onNavigateToTheory,
+  onNavigateToComputation,
 }) => {
   const { lang } = useLanguage();
   const [activeItem, setActiveItem] = useState<ActiveSessionItem | null>(null);
@@ -323,6 +328,12 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
                 className="text-sm text-[#131B2E] dark:text-slate-100"
               />
             </div>
+
+            <TopicStudyStrip
+              topicId={question.topic}
+              onNavigateToTheory={onNavigateToTheory}
+              onNavigateToComputation={onNavigateToComputation}
+            />
 
             <div className="flex flex-wrap justify-end gap-2.5">
               {!isCorrect && (

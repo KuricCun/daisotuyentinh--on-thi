@@ -16,15 +16,19 @@ import type {
   ChoiceKey,
   ExamBestRecord,
   ExamGradingResult,
+  TopicId,
   WrongBankEntry,
 } from './types/exam';
-import { ComputationLab } from './components/ComputationLab';
+import {
+  ComputationLab,
+  type ComputationNavigationTarget,
+} from './components/ComputationLab';
 import { ExamList } from './components/ExamList';
 import { ExamPractice } from './components/ExamPractice';
 import { ExamResult } from './components/ExamResult';
 import { ExamRunner } from './components/ExamRunner';
 import { Navbar, type AppTab } from './components/Navbar';
-import { TheoryLab } from './components/TheoryLab';
+import { TheoryLab, type TheoryNavigationTarget } from './components/TheoryLab';
 import { WrongReview } from './components/WrongReview';
 
 type ExamViewState =
@@ -36,6 +40,11 @@ type ExamViewState =
 function AppContent() {
   const [activeTab, setActiveTab] = useState<AppTab>('exams');
   const [examView, setExamView] = useState<ExamViewState>({ mode: 'list' });
+  const [theoryTarget, setTheoryTarget] = useState<TheoryNavigationTarget | null>(
+    null
+  );
+  const [computationTarget, setComputationTarget] =
+    useState<ComputationNavigationTarget | null>(null);
   const [wrongBank, setWrongBank] = useState<WrongBankEntry[]>(() =>
     loadWrongBank()
   );
@@ -115,6 +124,28 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const handleNavigateToTheory = (
+    topicId: TopicId,
+    subTab: 'cards' | 'quiz' = 'quiz'
+  ) => {
+    setTheoryTarget((prev) => ({
+      topicId,
+      subTab,
+      requestId: (prev?.requestId ?? 0) + 1,
+    }));
+    setActiveTab('theory');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleNavigateToComputation = (topicId: TopicId) => {
+    setComputationTarget((prev) => ({
+      topicId,
+      requestId: (prev?.requestId ?? 0) + 1,
+    }));
+    setActiveTab('computations');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const activeExam =
     examView.mode === 'running' ||
     examView.mode === 'result' ||
@@ -162,6 +193,8 @@ function AppContent() {
                   key={`practice-${activeExam.id}`}
                   exam={activeExam}
                   onRecordPracticeResult={handleRecordPracticeResult}
+                  onNavigateToTheory={handleNavigateToTheory}
+                  onNavigateToComputation={handleNavigateToComputation}
                   onExit={() => {
                     refreshPracticeCounts();
                     setExamView({ mode: 'list' });
@@ -176,6 +209,8 @@ function AppContent() {
                   onRetry={() => handleStartExam(activeExam.id)}
                   onBackToList={() => setExamView({ mode: 'list' })}
                   onGoToWrongReview={() => handleSelectTab('wrong-review')}
+                  onNavigateToTheory={handleNavigateToTheory}
+                  onNavigateToComputation={handleNavigateToComputation}
                 />
               )}
             </>
@@ -190,12 +225,16 @@ function AppContent() {
                 handleSelectTab('exams');
               }}
               onGoToTheory={() => handleSelectTab('theory')}
+              onNavigateToTheory={handleNavigateToTheory}
+              onNavigateToComputation={handleNavigateToComputation}
             />
           )}
 
-          {activeTab === 'theory' && <TheoryLab />}
+          {activeTab === 'theory' && <TheoryLab navigationTarget={theoryTarget} />}
 
-          {activeTab === 'computations' && <ComputationLab />}
+          {activeTab === 'computations' && (
+            <ComputationLab navigationTarget={computationTarget} />
+          )}
         </div>
       </main>
     </div>

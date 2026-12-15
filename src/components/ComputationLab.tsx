@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Calculator,
   CheckCircle2,
@@ -31,11 +31,23 @@ type StatusFilter = 'all' | 'unanswered' | 'correct' | 'wrong';
 
 const PAGE_SIZE = 10;
 
-export const ComputationLab: React.FC = () => {
+export interface ComputationNavigationTarget {
+  topicId: TopicId;
+  requestId: number;
+}
+
+export const ComputationLab: React.FC<{
+  navigationTarget?: ComputationNavigationTarget | null;
+}> = ({ navigationTarget } = {}) => {
   const { lang } = useLanguage();
-  const [highFreqOnly, setHighFreqOnly] = useState<boolean>(true);
+  const [highFreqOnly, setHighFreqOnly] = useState<boolean>(() =>
+    navigationTarget && !CHAPTER_FREQUENCY[navigationTarget.topicId].isHighFreq
+      ? false
+      : true
+  );
   const [selectedChapterId, setSelectedChapterId] = useState<TopicId>(
     () =>
+      navigationTarget?.topicId ??
       COMPUTATION_CHAPTERS.find((c) => CHAPTER_FREQUENCY[c.id].isHighFreq)?.id ??
       COMPUTATION_CHAPTERS[0].id
   );
@@ -47,6 +59,17 @@ export const ComputationLab: React.FC = () => {
     () => loadComputationAnswers()
   );
   const [hintVisible, setHintVisible] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!navigationTarget) return;
+    setSelectedChapterId(navigationTarget.topicId);
+    setSelectedSubTopic('all');
+    setStatusFilter('all');
+    setPage(1);
+    if (!CHAPTER_FREQUENCY[navigationTarget.topicId].isHighFreq) {
+      setHighFreqOnly(false);
+    }
+  }, [navigationTarget?.requestId]);
 
   const visibleChapters = useMemo(
     () =>

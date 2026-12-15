@@ -10,6 +10,10 @@ import { COMPUTATION_CHAPTERS } from '../../data/computations';
 import { THEORY_CHAPTERS } from '../../data/theory';
 import { renderMathTextToHtml } from '../../components/MathText';
 import { getExerciseFrequency, getTheoryQuizFrequency } from '../examFrequency';
+import {
+  buildExamRecommendations,
+  getTopicRecommendationMeta,
+} from '../recommendations';
 import { gradeExam } from '../scoring';
 import {
   COMPUTATION_KEY,
@@ -33,7 +37,7 @@ import {
   syncWrongBankFromGrading,
   upsertWrongBankEntry,
 } from '../storage';
-import type { ChoiceKey } from '../../types/exam';
+import type { ChoiceKey, TopicId } from '../../types/exam';
 
 function assertAllLatexValid(label: string, text: string | undefined): void {
   if (!text) return;
@@ -438,5 +442,145 @@ describe('Wrong Bank Storage Synchronization', () => {
     // Ignores invalid stored values and falls back cleanly
     window.localStorage.setItem(THEME_MODE_KEY, 'sepia');
     expect(loadThemeMode()).toBe('light');
+  });
+});
+
+describe('Study Recommendations Engine', () => {
+  const sampleExam = EXAMS[0];
+
+  it('returns empty array when all 22 questions are answered correctly', () => {
+    const answers: Record<string, ChoiceKey> = {};
+    for (const q of sampleExam.questions) {
+      answers[q.id] = q.correctKey;
+    }
+    const result = gradeExam(sampleExam.id, sampleExam.questions, answers);
+    expect(buildExamRecommendations(sampleExam, result)).toEqual([]);
+  });
+
+  it('aggregates wrong and blank questions, sorts by missedCount desc then wrongCount desc, and includes counts', () => {
+    const answers: Record<string, ChoiceKey | undefined> = {};
+    for (const q of sampleExam.questions) {
+      answers[q.id] = q.correctKey;
+    }
+
+    const wrongNums = new Set([6, 8, 13, 17]);
+    const blankNums = new Set([1, 5, 20, 22]);
+
+    for (const q of sampleExam.questions) {
+      if (wrongNums.has(q.number)) {
+        answers[q.id] = q.choices.find((c) => c.key !== q.correctKey)!.key;
+      } else if (blankNums.has(q.number)) {
+        answers[q.id] = undefined;
+      }
+    }
+
+    const result = gradeExam(sampleExam.id, sampleExam.questions, answers);
+    const recs = buildExamRecommendations(sampleExam, result);
+
+    expect(recs.map((r) => r.topicId)).toEqual([
+      'linear-map',
+      'eigen-diag',
+      'euclidean',
+      'applications',
+    ]);
+
+    const theoryMap = new Map(THEORY_CHAPTERS.map((c) => [c.id, c]));
+    const compMap = new Map(COMPUTATION_CHAPTERS.map((c) => [c.id, c]));
+
+    expect(recs[0]).toMatchObject({
+      topicId: 'linear-map',
+      totalInExam: 8,
+      correctCount: 5,
+      wrongCount: 2,
+      blankCount: 1,
+      missedCount: 3,
+      missedQuestionNumbers: [6, 8, 22],
+      quizCount: theoryMap.get('linear-map')!.quizzes.length,
+      exerciseCount: compMap.get('linear-map')!.exercises.length,
+    });
+
+    expect(recs[1]).toMatchObject({
+      topicId: 'eigen-diag',
+      totalInExam: 6,
+      correctCount: 4,
+      wrongCount: 1,
+      blankCount: 1,
+      missedCount: 2,
+      missedQuestionNumbers: [13, 20],
+      quizCount: theoryMap.get('eigen-diag')!.quizzes.length,
+      exerciseCount: compMap.get('eigen-diag')!.exercises.length,
+    });
+
+    expect(recs[2]).toMatchObject({
+      topicId: 'euclidean',
+      totalInExam: 4,
+      correctCount: 2,
+      wrongCount: 0,
+      blankCount: 2,
+      missedCount: 2,
+      missedQuestionNumbers: [1, 5],
+      quizCount: theoryMap.get('euclidean')!.quizzes.length,
+      exerciseCount: compMap.get('euclidean')!.exercises.length,
+    });
+
+    expect(recs[3]).toMatchObject({
+      topicId: 'applications',
+      totalInExam: 3,
+      correctCount: 2,
+      wrongCount: 1,
+      blankCount: 0,
+      missedCount: 1,
+      missedQuestionNumbers: [17],
+      quizCount: theoryMap.get('applications')!.quizzes.length,
+      exerciseCount: compMap.get('applications')!.exercises.length,
+    });
+  });
+
+  it('breaks exact missedCount and wrongCount ties using THEORY_CHAPTERS order', () => {
+    const answers: Record<string, ChoiceKey | undefined> = {};
+    for (const q of sampleExam.questions) {
+      answers[q.id] = q.correctKey;
+    }
+    // 1 wrong in euclidean (Q1) and 1 wrong in applications (Q17)
+    const q1 = sampleExam.questions.find((q) => q.number === 1)!;
+    const q17 = sampleExam.questions.find((q) => q.number === 17)!;
+    answers[q1.id] = q1.choices.find((c) => c.key !== q1.correctKey)!.key;
+    answers[q17.id] = q17.choices.find((c) => c.key !== q17.correctKey)!.key;
+
+    const result = gradeExam(sampleExam.id, sampleExam.questions, answers);
+    const recs = buildExamRecommendations(sampleExam, result);
+
+    const expectedOrder = THEORY_CHAPTERS.filter(
+      (c) => c.id === 'euclidean' || c.id === 'applications'
+    ).map((c) => c.id);
+    expect(recs.map((r) => r.topicId)).toEqual(expectedOrder);
+  });
+
+  it('returns accurate metadata for all 6 TopicId values', () => {
+    const allTopics: TopicId[] = [
+      'matrix-system',
+      'applications',
+      'vector-subspace',
+      'euclidean',
+      'linear-map',
+      'eigen-diag',
+    ];
+    for (const topicId of allTopics) {
+      const theory = THEORY_CHAPTERS.find((c) => c.id === topicId)!;
+      const comp = COMPUTATION_CHAPTERS.find((c) => c.id === topicId)!;
+      const meta = getTopicRecommendationMeta(topicId);
+
+      expect(meta).toEqual({
+        topicId,
+        title: theory.title,
+        titleEn: theory.titleEn,
+        quizCount: theory.quizzes.length,
+        exerciseCount: comp.exercises.length,
+      });
+      expect(meta.title.length).toBeGreaterThan(0);
+      expect(meta.titleEn.length).toBeGreaterThan(0);
+      expect(meta.quizCount).toBe(15);
+      expect(meta.exerciseCount).toBeGreaterThan(0);
+    }
   });
 });

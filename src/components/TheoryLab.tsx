@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookMarked,
@@ -30,18 +30,42 @@ import { ProgressRing } from './ProgressRing';
 
 type TheorySubTab = 'cards' | 'quiz';
 
-export const TheoryLab: React.FC = () => {
+export interface TheoryNavigationTarget {
+  topicId: TopicId;
+  subTab: 'cards' | 'quiz';
+  requestId: number;
+}
+
+export const TheoryLab: React.FC<{
+  navigationTarget?: TheoryNavigationTarget | null;
+}> = ({ navigationTarget } = {}) => {
   const { lang } = useLanguage();
-  const [highFreqOnly, setHighFreqOnly] = useState<boolean>(true);
+  const [highFreqOnly, setHighFreqOnly] = useState<boolean>(() =>
+    navigationTarget && !CHAPTER_FREQUENCY[navigationTarget.topicId].isHighFreq
+      ? false
+      : true
+  );
   const [selectedChapterId, setSelectedChapterId] = useState<TopicId>(
     () =>
+      navigationTarget?.topicId ??
       THEORY_CHAPTERS.find((c) => CHAPTER_FREQUENCY[c.id].isHighFreq)?.id ??
       THEORY_CHAPTERS[0].id
   );
-  const [subTab, setSubTab] = useState<TheorySubTab>('cards');
+  const [subTab, setSubTab] = useState<TheorySubTab>(
+    () => navigationTarget?.subTab ?? 'cards'
+  );
   const [quizAnswers, setQuizAnswers] = useState<Record<string, TheoryQuizChoiceKey>>(
     () => loadTheoryQuizAnswers()
   );
+
+  useEffect(() => {
+    if (!navigationTarget) return;
+    setSelectedChapterId(navigationTarget.topicId);
+    setSubTab(navigationTarget.subTab);
+    if (!CHAPTER_FREQUENCY[navigationTarget.topicId].isHighFreq) {
+      setHighFreqOnly(false);
+    }
+  }, [navigationTarget?.requestId]);
 
   const visibleChapters = useMemo(
     () =>

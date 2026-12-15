@@ -2,15 +2,21 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookCheck,
+  BookOpen,
+  Calculator,
   CheckCircle2,
   MinusCircle,
   RotateCcw,
   Sparkles,
+  Target,
   XCircle,
 } from 'lucide-react';
 import { getExamMetaEn, getGroupEn, getQuestionEn } from '../data/exams/translations_en';
+import { getChapterTheme } from '../lib/chapterTheme';
+import { CHAPTER_FREQUENCY } from '../lib/examFrequency';
 import { BilingualMathText, BilingualText, useLanguage } from '../lib/i18n';
-import type { Exam, ExamGradingResult, QuestionGroup } from '../types/exam';
+import { buildExamRecommendations } from '../lib/recommendations';
+import type { Exam, ExamGradingResult, QuestionGroup, TopicId } from '../types/exam';
 import { ProgressRing } from './ProgressRing';
 
 interface ExamResultProps {
@@ -19,6 +25,8 @@ interface ExamResultProps {
   onRetry: () => void;
   onBackToList: () => void;
   onGoToWrongReview: () => void;
+  onNavigateToTheory: (topicId: TopicId, subTab?: 'cards' | 'quiz') => void;
+  onNavigateToComputation: (topicId: TopicId) => void;
 }
 
 type ReviewFilter = 'all' | 'missed' | 'correct';
@@ -29,6 +37,8 @@ export const ExamResult: React.FC<ExamResultProps> = ({
   onRetry,
   onBackToList,
   onGoToWrongReview,
+  onNavigateToTheory,
+  onNavigateToComputation,
 }) => {
   const { lang } = useLanguage();
   const metaEn = getExamMetaEn(exam.id);
@@ -45,6 +55,11 @@ export const ExamResult: React.FC<ExamResultProps> = ({
   );
 
   const missedCount = result.wrongCount + result.blankCount;
+
+  const recommendations = useMemo(
+    () => buildExamRecommendations(exam, result),
+    [exam, result]
+  );
 
   const filteredQuestions = useMemo(() => {
     return exam.questions.filter((q) => {
@@ -261,6 +276,156 @@ export const ExamResult: React.FC<ExamResultProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Recommended Study Plan */}
+      {recommendations.length > 0 && (
+        <section
+          data-testid="study-recommendations"
+          className="animate-stagger mb-8 overflow-hidden rounded-3xl border border-[#E6E1D8] bg-white/95 shadow-sm backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95"
+        >
+          <div className="border-b border-[#E6E1D8] bg-[#FAF8F5]/90 px-6 py-5 sm:px-7 dark:border-slate-800 dark:bg-slate-800/60">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF4FF] text-[#1D4ED8] ring-1 ring-[#1D4ED8]/20 dark:bg-blue-950/70 dark:text-blue-300 dark:ring-blue-500/30">
+                  <Target className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-editorial text-xl font-bold text-[#131B2E] sm:text-2xl dark:text-slate-100">
+                    <BilingualText
+                      vi="Gợi ý ôn tập theo chương bị hổng"
+                      en="Recommended Study Plan"
+                    />
+                  </h2>
+                  <p className="mt-1 text-xs text-[#4B5568] sm:text-sm dark:text-slate-300">
+                    <BilingualText
+                      vi="Ưu tiên các chuyên đề sai hoặc bỏ trống nhiều nhất để lấp lỗ hổng nhanh nhất."
+                      en="Prioritized by chapters with the most wrong or blank questions to close your biggest gaps first."
+                    />
+                  </p>
+                </div>
+              </div>
+              <span className="font-mono-num inline-flex items-center rounded-full border border-[#E6E1D8] bg-white px-3 py-1 text-xs font-bold text-[#131B2E] shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                {recommendations.length}{' '}
+                {lang === 'en' ? 'chapters to review' : 'chương cần ôn'}
+              </span>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[#E6E1D8] dark:divide-slate-800">
+            {recommendations.map((rec) => {
+              const theme = getChapterTheme(rec.topicId);
+              const freq = CHAPTER_FREQUENCY[rec.topicId];
+              const qNums = rec.missedQuestionNumbers.join(', ');
+
+              return (
+                <div
+                  key={rec.topicId}
+                  className="flex flex-col gap-4 p-5 transition-colors hover:bg-[#FAF8F5]/60 sm:p-6 lg:flex-row lg:items-center lg:justify-between dark:hover:bg-slate-800/35"
+                >
+                  <div className="flex min-w-0 flex-1 items-stretch gap-3.5">
+                    <div
+                      aria-hidden="true"
+                      className={`w-1.5 shrink-0 rounded-full bg-gradient-to-b ${theme.barGradient}`}
+                    />
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: theme.accentHex }}
+                        />
+                        <h3 className="text-sm font-bold text-[#131B2E] sm:text-base dark:text-slate-100">
+                          <BilingualText vi={rec.title} en={rec.titleEn} />
+                        </h3>
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${freq.badgeClass}`}
+                        >
+                          <BilingualText inline vi={freq.labelVi} en={freq.labelEn} />
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-mono-num rounded-md bg-[#F3EFE8] px-2.5 py-1 font-bold text-[#131B2E] dark:bg-slate-800 dark:text-slate-200">
+                          {lang === 'en'
+                            ? `${rec.missedCount}/${rec.totalInExam} missed`
+                            : `Hổng ${rec.missedCount}/${rec.totalInExam} câu`}
+                        </span>
+                        <span
+                          className={`font-mono-num rounded-md px-2.5 py-1 font-semibold ${
+                            rec.wrongCount > 0
+                              ? 'bg-[#FFF1F2] text-[#BE123C] ring-1 ring-[#BE123C]/20 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-500/30'
+                              : 'bg-[#FAF8F5] text-[#4B5568] dark:bg-slate-800/60 dark:text-slate-400'
+                          }`}
+                        >
+                          <BilingualText
+                            inline
+                            vi={`${rec.wrongCount} sai`}
+                            en={`${rec.wrongCount} wrong`}
+                          />
+                        </span>
+                        <span
+                          className={`font-mono-num rounded-md px-2.5 py-1 font-semibold ${
+                            rec.blankCount > 0
+                              ? 'bg-[#FFFBEB] text-[#B45309] ring-1 ring-[#B45309]/20 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30'
+                              : 'bg-[#FAF8F5] text-[#4B5568] dark:bg-slate-800/60 dark:text-slate-400'
+                          }`}
+                        >
+                          <BilingualText
+                            inline
+                            vi={`${rec.blankCount} bỏ trống`}
+                            en={`${rec.blankCount} blank`}
+                          />
+                        </span>
+                        <span className="font-mono-num text-[#4B5568] dark:text-slate-300">
+                          <BilingualText
+                            inline
+                            vi={`Câu ${qNums}`}
+                            en={`Q${qNums}`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap items-center gap-2.5 pl-5 lg:pl-0">
+                    <button
+                      type="button"
+                      onClick={() => onNavigateToTheory(rec.topicId, 'quiz')}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#1D4ED8]/25 bg-[#EFF4FF] px-3.5 py-2 text-xs font-bold text-[#1D4ED8] transition-all hover:bg-[#1D4ED8] hover:text-white active:scale-[0.98] sm:text-sm dark:border-blue-500/40 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white"
+                    >
+                      <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <BilingualText
+                        inline
+                        vi="Làm Quiz lý thuyết"
+                        en="Theory Quiz"
+                      />
+                      <span className="font-mono-num rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-extrabold text-[#1D4ED8] dark:bg-slate-900/80 dark:text-blue-300">
+                        {rec.quizCount}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onNavigateToComputation(rec.topicId)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#047857]/25 bg-[#ECFDF5] px-3.5 py-2 text-xs font-bold text-[#047857] transition-all hover:bg-[#047857] hover:text-white active:scale-[0.98] sm:text-sm dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white"
+                    >
+                      <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <BilingualText
+                        inline
+                        vi="Luyện bài tập"
+                        en="Practice Exercises"
+                      />
+                      <span className="font-mono-num rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-extrabold text-[#047857] dark:bg-slate-900/80 dark:text-emerald-300">
+                        {rec.exerciseCount}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Filter Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
