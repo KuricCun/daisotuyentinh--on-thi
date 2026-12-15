@@ -1,0 +1,498 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  BookMarked,
+  CheckCircle2,
+  FunctionSquare,
+  Lightbulb,
+  ListChecks,
+  RotateCcw,
+  XCircle,
+} from 'lucide-react';
+import { THEORY_CHAPTERS } from '../data/theory';
+import { getChapterTheme } from '../lib/chapterTheme';
+import { BilingualMathText, BilingualText, useLanguage } from '../lib/i18n';
+import {
+  loadTheoryQuizAnswers,
+  saveTheoryQuizAnswers,
+  type TheoryQuizChoiceKey,
+} from '../lib/storage';
+import type { TopicId } from '../types/exam';
+
+type TheorySubTab = 'cards' | 'quiz';
+
+export const TheoryLab: React.FC = () => {
+  const { lang } = useLanguage();
+  const [selectedChapterId, setSelectedChapterId] = useState<TopicId>(
+    THEORY_CHAPTERS[0].id
+  );
+  const [subTab, setSubTab] = useState<TheorySubTab>('cards');
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, TheoryQuizChoiceKey>>(
+    () => loadTheoryQuizAnswers()
+  );
+
+  const activeChapter = useMemo(
+    () =>
+      THEORY_CHAPTERS.find((c) => c.id === selectedChapterId) ??
+      THEORY_CHAPTERS[0],
+    [selectedChapterId]
+  );
+
+  const activeTheme = getChapterTheme(activeChapter.id);
+
+  const globalStats = useMemo(() => {
+    let total = 0;
+    let answered = 0;
+    let correct = 0;
+    for (const ch of THEORY_CHAPTERS) {
+      total += ch.quizzes.length;
+      for (const q of ch.quizzes) {
+        const picked = quizAnswers[q.id];
+        if (picked) {
+          answered += 1;
+          if (picked === q.correctKey) correct += 1;
+        }
+      }
+    }
+    return { total, answered, correct };
+  }, [quizAnswers]);
+
+  const chapterStats = useMemo(() => {
+    const total = activeChapter.quizzes.length;
+    let answered = 0;
+    let correct = 0;
+    for (const q of activeChapter.quizzes) {
+      const picked = quizAnswers[q.id];
+      if (picked) {
+        answered += 1;
+        if (picked === q.correctKey) correct += 1;
+      }
+    }
+    return { total, answered, correct };
+  }, [activeChapter, quizAnswers]);
+
+  const handleSelectQuizAnswer = (quizId: string, choice: TheoryQuizChoiceKey) => {
+    setQuizAnswers((prev) => {
+      const next = { ...prev, [quizId]: choice };
+      saveTheoryQuizAnswers(next);
+      return next;
+    });
+  };
+
+  const handleResetChapterQuiz = () => {
+    setQuizAnswers((prev) => {
+      const next = { ...prev };
+      for (const q of activeChapter.quizzes) {
+        delete next[q.id];
+      }
+      saveTheoryQuizAnswers(next);
+      return next;
+    });
+  };
+
+  const globalPct =
+    globalStats.total > 0
+      ? Math.round((globalStats.answered / globalStats.total) * 100)
+      : 0;
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">
+      {/* Showcase Hero Banner */}
+      <div className="hero-mesh relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#4338CA] p-6 text-white shadow-lg sm:p-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-indigo-100 ring-1 ring-white/20 backdrop-blur-xs">
+              <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+              <BilingualText
+                inline
+                vi="Tổng hợp trọng tâm từ Slide Chủ đề 2–10 · 90 câu Quiz"
+                en="Key Concepts from Slides 2–10 · 90 Theory Quizzes"
+              />
+            </span>
+            <h1 className="font-editorial mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">
+              <BilingualText
+                vi="Luyện lý thuyết & Bẫy đề thi"
+                en="Theory Summary & Exam Traps"
+              />
+            </h1>
+            <p className="mt-2 text-sm text-indigo-100 sm:text-base">
+              <BilingualText
+                vi="Chọn từng chương để ôn lại công thức cốt lõi, nhận diện lỗi dễ mất điểm và làm 15 câu trắc nghiệm lý thuyết mỗi chương."
+                en="Select any chapter to review core theorems, common pitfalls, and 15 conceptual quiz questions per chapter."
+              />
+            </p>
+          </div>
+
+          <div className="shrink-0 rounded-2xl border border-white/20 bg-slate-950/35 p-4 text-xs backdrop-blur-md lg:w-72">
+            <div className="flex items-center justify-between text-indigo-100">
+              <span className="font-semibold">
+                {lang === 'en' ? 'Quiz Mastery' : 'Tiến độ Quiz tổng'}
+              </span>
+              <span className="font-mono-num font-bold text-white">
+                {globalStats.answered}/{globalStats.total} ({globalPct}%)
+              </span>
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all"
+                style={{ width: `${globalPct}%` }}
+              />
+            </div>
+            <div className="mt-2.5 flex items-center justify-between text-[11px] text-indigo-200">
+              <span>
+                {lang === 'en' ? 'Correct' : 'Làm đúng'}:{' '}
+                <strong className="font-mono-num text-emerald-300">
+                  {globalStats.correct}
+                </strong>
+              </span>
+              <span>
+                {lang === 'en' ? 'Accuracy' : 'Độ chính xác'}:{' '}
+                <strong className="font-mono-num text-white">
+                  {globalStats.answered > 0
+                    ? `${Math.round((globalStats.correct / globalStats.answered) * 100)}%`
+                    : '—'}
+                </strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start">
+        {/* Chapter Selector */}
+        <aside className="rounded-2xl border border-[#E6E1D8] bg-white p-3 shadow-xs">
+          <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase">
+            {lang === 'en' ? '6 Core Chapters' : '6 Chuyên đề trọng tâm'}
+          </div>
+          <div className="space-y-1.5">
+            {THEORY_CHAPTERS.map((chapter, idx) => {
+              const isSelected = chapter.id === activeChapter.id;
+              const theme = getChapterTheme(chapter.id);
+              let answered = 0;
+              let correct = 0;
+              for (const q of chapter.quizzes) {
+                const picked = quizAnswers[q.id];
+                if (picked) {
+                  answered += 1;
+                  if (picked === q.correctKey) correct += 1;
+                }
+              }
+              const pct = Math.round((answered / chapter.quizzes.length) * 100);
+              return (
+                <button
+                  key={chapter.id}
+                  type="button"
+                  onClick={() => setSelectedChapterId(chapter.id)}
+                  className={`w-full rounded-xl px-3 py-2.5 text-left transition-all ${
+                    isSelected
+                      ? `${theme.activeBg} ${theme.activeText} ${theme.activeRing}`
+                      : 'text-[#131B2E] hover:bg-[#FAF8F5]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-num text-[11px] font-bold uppercase opacity-80">
+                      {lang === 'en' ? `Part ${idx + 1}` : `Phần ${idx + 1}`} ·{' '}
+                      {(lang === 'en' ? chapter.slideRefEn : chapter.slideRef)
+                        .split('·')[0]
+                        .trim()}
+                    </span>
+                    <span className="font-mono-num text-[11px] font-semibold">
+                      {answered > 0 ? (
+                        <span className="text-[#047857]">
+                          {correct}/{chapter.quizzes.length}{' '}
+                          {lang === 'en' ? 'ok' : 'đúng'}
+                        </span>
+                      ) : (
+                        <span className="opacity-70">
+                          {chapter.quizzes.length} {lang === 'en' ? 'qs' : 'câu'}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-sm leading-snug font-semibold">
+                    <BilingualText
+                      vi={chapter.title}
+                      en={chapter.titleEn}
+                      enClassName="mt-0.5 text-xs"
+                    />
+                  </div>
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/5">
+                    <div
+                      className={`h-full rounded-full bg-gradient-to-r ${theme.barGradient}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Chapter Content */}
+        <div className="min-w-0 space-y-5">
+          <div className="overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs">
+            <div className={`h-1.5 w-full bg-gradient-to-r ${activeTheme.stripGradient}`} />
+            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div>
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
+                >
+                  <BilingualText
+                    inline
+                    vi={activeChapter.slideRef}
+                    en={activeChapter.slideRefEn}
+                  />
+                </span>
+                <h2 className="font-editorial mt-2 text-2xl font-bold text-[#131B2E] sm:text-3xl">
+                  <BilingualText vi={activeChapter.title} en={activeChapter.titleEn} />
+                </h2>
+                <p className="mt-1 text-sm text-[#4B5568]">
+                  <BilingualText
+                    vi={activeChapter.subtitle}
+                    en={activeChapter.subtitleEn}
+                  />
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#F3EFE8] p-1">
+                <button
+                  type="button"
+                  onClick={() => setSubTab('cards')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    subTab === 'cards'
+                      ? `bg-white ${activeTheme.activeText} shadow-xs`
+                      : 'text-[#4B5568] hover:text-[#131B2E]'
+                  }`}
+                >
+                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                  {lang === 'en' ? 'Key Notes' : 'Trọng tâm'} ({activeChapter.cards.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('quiz')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    subTab === 'quiz'
+                      ? `bg-white ${activeTheme.activeText} shadow-xs`
+                      : 'text-[#4B5568] hover:text-[#131B2E]'
+                  }`}
+                >
+                  <ListChecks className="h-4 w-4" aria-hidden="true" />
+                  Quiz ({activeChapter.quizzes.length})
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {subTab === 'cards' ? (
+            <div className="space-y-4">
+              {activeChapter.cards.map((card) => {
+                const badge =
+                  card.kind === 'trap'
+                    ? {
+                        label: lang === 'en' ? 'Exam Trap' : 'Bẫy đề thi',
+                        icon: <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />,
+                        cls: 'bg-[#FFF1F2] text-[#BE123C]',
+                      }
+                    : card.kind === 'formula'
+                      ? {
+                          label: lang === 'en' ? 'Core Formula' : 'Công thức cốt lõi',
+                          icon: <FunctionSquare className="h-3.5 w-3.5" aria-hidden="true" />,
+                          cls: 'bg-[#ECFDF5] text-[#047857]',
+                        }
+                      : {
+                          label: lang === 'en' ? 'Key Concept' : 'Kiến thức trọng tâm',
+                          icon: <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />,
+                          cls: `${activeTheme.badgeBg} ${activeTheme.badgeText}`,
+                        };
+
+                return (
+                  <article
+                    key={card.id}
+                    className="card-lift rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs hover:shadow-sm sm:p-6"
+                  >
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.cls}`}
+                    >
+                      {badge.icon}
+                      {badge.label}
+                    </span>
+
+                    <h3 className="font-editorial mt-3 text-xl font-bold text-[#131B2E] sm:text-2xl">
+                      <BilingualText vi={card.title} en={card.titleEn} />
+                    </h3>
+
+                    <BilingualMathText
+                      vi={card.body}
+                      en={card.bodyEn}
+                      className="mt-2 text-sm text-[#131B2E] sm:text-[15px]"
+                    />
+
+                    {card.formula && (
+                      <div className="mt-3.5 overflow-x-auto rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-4 py-3">
+                        <BilingualMathText
+                          vi={card.formula}
+                          en={card.formulaEn}
+                          className="text-sm text-[#131B2E]"
+                        />
+                      </div>
+                    )}
+
+                    {card.trapNote && (
+                      <div className="mt-3.5 rounded-xl border border-[#B45309]/25 border-l-4 border-l-[#B45309] bg-[#FFFBEB] p-3.5">
+                        <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#B45309] uppercase">
+                          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                          {lang === 'en' ? 'Watch Out' : 'Lưu ý tránh mất điểm'}
+                        </div>
+                        <BilingualMathText
+                          vi={card.trapNote}
+                          en={card.trapNoteEn}
+                          className="text-xs text-[#131B2E] sm:text-sm"
+                        />
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E1D8] bg-white px-4 py-3 text-sm shadow-xs">
+                <div className="text-[#131B2E]">
+                  {lang === 'en' ? 'Chapter progress: ' : 'Tiến độ chương: '}
+                  <span className={`font-mono-num font-bold ${activeTheme.badgeText}`}>
+                    {chapterStats.answered}/{chapterStats.total}
+                  </span>{' '}
+                  {lang === 'en' ? 'answered' : 'câu'} ·{' '}
+                  {lang === 'en' ? 'Correct: ' : 'Đúng '}
+                  <span className="font-mono-num font-bold text-[#047857]">
+                    {chapterStats.correct}
+                  </span>{' '}
+                  {lang === 'en' ? '' : 'câu'}
+                </div>
+                {chapterStats.answered > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetChapterQuiz}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#131B2E] hover:bg-[#F3EFE8]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    {lang === 'en' ? 'Reset Chapter Quiz' : 'Làm lại Quiz chương này'}
+                  </button>
+                )}
+              </div>
+
+              {activeChapter.quizzes.map((quiz, qIdx) => {
+                const picked = quizAnswers[quiz.id];
+                const isAnswered = Boolean(picked);
+                const isRight = picked === quiz.correctKey;
+
+                return (
+                  <article
+                    key={quiz.id}
+                    className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6"
+                  >
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span
+                        className={`font-mono-num rounded-lg px-2.5 py-1 text-xs font-bold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
+                      >
+                        {lang === 'en' ? `Question ${qIdx + 1}` : `Câu ${qIdx + 1}`}
+                      </span>
+                      {isAnswered && (
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                            isRight ? 'text-[#047857]' : 'text-[#BE123C]'
+                          }`}
+                        >
+                          {isRight ? (
+                            <>
+                              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                              {lang === 'en' ? 'Correct' : 'Chính xác'}
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-4 w-4" aria-hidden="true" />
+                              {lang === 'en'
+                                ? `Incorrect (Answer ${quiz.correctKey})`
+                                : `Sai (Đáp án ${quiz.correctKey})`}
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </div>
+
+                    <BilingualMathText
+                      vi={quiz.prompt}
+                      en={quiz.promptEn}
+                      className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base"
+                    />
+
+                    <div className="space-y-2">
+                      {quiz.choices.map((choice) => {
+                        const isThisSelected = picked === choice.key;
+                        const isThisCorrect = choice.key === quiz.correctKey;
+
+                        let boxCls =
+                          'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white';
+                        let keyCls = 'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8]';
+
+                        if (isAnswered) {
+                          if (isThisCorrect) {
+                            boxCls = 'border-[#047857] bg-[#ECFDF5] text-[#131B2E]';
+                            keyCls = 'bg-[#047857] text-white';
+                          } else if (isThisSelected) {
+                            boxCls = 'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E]';
+                            keyCls = 'bg-[#BE123C] text-white';
+                          } else {
+                            boxCls = 'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568]';
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={choice.key}
+                            type="button"
+                            disabled={isAnswered}
+                            onClick={() => handleSelectQuizAnswer(quiz.id, choice.key)}
+                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${boxCls} ${
+                              isAnswered ? 'cursor-default' : ''
+                            }`}
+                          >
+                            <span
+                              className={`font-mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${keyCls}`}
+                            >
+                              {choice.key}
+                            </span>
+                            <div className="min-w-0 flex-1 overflow-x-auto">
+                              <BilingualMathText
+                                vi={choice.content}
+                                en={choice.contentEn}
+                                className="text-sm"
+                              />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {isAnswered && (
+                      <div className="mt-4 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-3.5">
+                        <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+                          {lang === 'en' ? 'Explanation' : 'Giải thích'}
+                        </div>
+                        <BilingualMathText
+                          vi={quiz.explanation}
+                          en={quiz.explanationEn}
+                          className="text-xs sm:text-sm"
+                        />
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

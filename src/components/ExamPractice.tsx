@@ -1,0 +1,431 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  RotateCcw,
+  Sparkles,
+  XCircle,
+} from 'lucide-react';
+import { getExamMetaEn, getGroupEn, getQuestionEn } from '../data/exams/translations_en';
+import { BilingualMathText, BilingualText, useLanguage } from '../lib/i18n';
+import { loadExamPractice, saveExamPractice } from '../lib/storage';
+import type { ChoiceKey, Exam, ExamQuestion, QuestionGroup } from '../types/exam';
+
+interface ExamPracticeProps {
+  exam: Exam;
+  onRecordPracticeResult: (
+    examId: string,
+    questionId: string,
+    isCorrect: boolean,
+    selected: ChoiceKey
+  ) => void;
+  onExit: () => void;
+}
+
+type PracticeFilter = 'all' | 'unanswered' | 'wrong' | 'correct';
+
+export const ExamPractice: React.FC<ExamPracticeProps> = ({
+  exam,
+  onRecordPracticeResult,
+  onExit,
+}) => {
+  const { lang } = useLanguage();
+  const [answers, setAnswers] = useState<Record<string, ChoiceKey>>(() =>
+    loadExamPractice(exam.id)
+  );
+  const [filter, setFilter] = useState<PracticeFilter>('all');
+
+  const metaEn = getExamMetaEn(exam.id);
+  const groupMap = useMemo(
+    () => new Map<string, QuestionGroup>(exam.groups.map((g) => [g.id, g])),
+    [exam.groups]
+  );
+
+  const stats = useMemo(() => {
+    let answered = 0;
+    let correct = 0;
+    let wrong = 0;
+    for (const q of exam.questions) {
+      const picked = answers[q.id];
+      if (picked) {
+        answered += 1;
+        if (picked === q.correctKey) correct += 1;
+        else wrong += 1;
+      }
+    }
+    return { answered, correct, wrong, unanswered: exam.totalQuestions - answered };
+  }, [answers, exam.questions, exam.totalQuestions]);
+
+  const filteredQuestions = useMemo<ExamQuestion[]>(() => {
+    return exam.questions.filter((q) => {
+      const picked = answers[q.id];
+      if (filter === 'unanswered') return !picked;
+      if (filter === 'correct') return picked === q.correctKey;
+      if (filter === 'wrong') return Boolean(picked && picked !== q.correctKey);
+      return true;
+    });
+  }, [answers, exam.questions, filter]);
+
+  const handleSelectChoice = (question: ExamQuestion, choiceKey: ChoiceKey) => {
+    if (answers[question.id]) return;
+    const next = { ...answers, [question.id]: choiceKey };
+    setAnswers(next);
+    saveExamPractice(exam.id, next);
+    onRecordPracticeResult(
+      exam.id,
+      question.id,
+      choiceKey === question.correctKey,
+      choiceKey
+    );
+  };
+
+  const handleRetryQuestion = (questionId: string) => {
+    const next = { ...answers };
+    delete next[questionId];
+    setAnswers(next);
+    saveExamPractice(exam.id, next);
+  };
+
+  const handleResetAll = () => {
+    setAnswers({});
+    saveExamPractice(exam.id, {});
+    setFilter('all');
+  };
+
+  const scrollToQuestion = (questionNumber: number) => {
+    const el = document.getElementById(`practice-q-${questionNumber}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      {/* Sticky Sub-header */}
+      <div className="sticky top-[102px] z-20 mb-6 rounded-2xl border border-[#E6E1D8] bg-white/95 p-3.5 shadow-xs backdrop-blur-md sm:px-5 sm:py-4 lg:top-[66px]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={onExit}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-semibold text-[#4B5568] transition-colors hover:bg-[#F3EFE8] hover:text-[#131B2E]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {lang === 'en' ? 'Back' : 'Thoát'}
+            </button>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-[#EFF4FF] px-2 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
+                  {lang === 'en' ? 'Practice Mode' : 'Chế độ Luyện tập'}
+                </span>
+                <span className="font-mono-num text-xs text-[#4B5568]">
+                  {lang === 'en' ? 'Code' : 'Mã đề'} {exam.examCode}
+                </span>
+              </div>
+              <h1 className="font-editorial truncate text-lg font-bold text-[#131B2E] sm:text-xl">
+                <BilingualText inline vi={exam.title} en={metaEn?.title} />
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="font-mono-num rounded-xl bg-[#F3EFE8] px-3 py-1.5 text-xs font-semibold text-[#131B2E]">
+              <span className="text-[#047857]">{stats.correct} ✓</span>
+              <span className="mx-1.5 opacity-40">·</span>
+              <span className="text-[#BE123C]">{stats.wrong} ✕</span>
+              <span className="mx-1.5 opacity-40">·</span>
+              <span>
+                {stats.answered}/{exam.totalQuestions}
+              </span>
+            </div>
+
+            {stats.answered > 0 && (
+              <button
+                type="button"
+                onClick={handleResetAll}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#4B5568] transition-colors hover:bg-[#FAF8F5] hover:text-[#131B2E]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                {lang === 'en' ? 'Reset' : 'Làm lại'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_272px] lg:items-start">
+        <div className="min-w-0 space-y-5">
+          {/* Info & Filter Bar */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#E6E1D8] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-xs text-[#4B5568] sm:text-sm">
+              <Sparkles className="h-4 w-4 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+              <span>
+                {lang === 'en'
+                  ? 'No timer — select any option for instant feedback and solution.'
+                  : 'Không tính giờ — chọn đáp án để xem đúng/sai và lời giải ngay từng câu.'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#F3EFE8] p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setFilter('all')}
+                className={`rounded-lg px-2.5 py-1 transition-colors ${
+                  filter === 'all'
+                    ? 'bg-white text-[#131B2E] shadow-xs'
+                    : 'text-[#4B5568] hover:text-[#131B2E]'
+                }`}
+              >
+                {lang === 'en' ? 'All' : 'Tất cả'} ({exam.totalQuestions})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter('unanswered')}
+                className={`rounded-lg px-2.5 py-1 transition-colors ${
+                  filter === 'unanswered'
+                    ? 'bg-white text-[#1D4ED8] shadow-xs'
+                    : 'text-[#4B5568] hover:text-[#131B2E]'
+                }`}
+              >
+                {lang === 'en' ? 'Todo' : 'Chưa làm'} ({stats.unanswered})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter('wrong')}
+                className={`rounded-lg px-2.5 py-1 transition-colors ${
+                  filter === 'wrong'
+                    ? 'bg-white text-[#BE123C] shadow-xs'
+                    : 'text-[#4B5568] hover:text-[#131B2E]'
+                }`}
+              >
+                {lang === 'en' ? 'Wrong' : 'Sai'} ({stats.wrong})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter('correct')}
+                className={`rounded-lg px-2.5 py-1 transition-colors ${
+                  filter === 'correct'
+                    ? 'bg-white text-[#047857] shadow-xs'
+                    : 'text-[#4B5568] hover:text-[#131B2E]'
+                }`}
+              >
+                {lang === 'en' ? 'Correct' : 'Đúng'} ({stats.correct})
+              </button>
+            </div>
+          </div>
+
+          {filteredQuestions.length === 0 ? (
+            <div className="rounded-2xl border border-[#E6E1D8] bg-white p-8 text-center text-sm text-[#4B5568]">
+              {lang === 'en'
+                ? 'No questions match this filter.'
+                : 'Không có câu hỏi nào trong mục lọc này.'}
+            </div>
+          ) : (
+            filteredQuestions.map((question, idx) => {
+              const picked = answers[question.id];
+              const hasAnswered = Boolean(picked);
+              const isCorrect = picked === question.correctKey;
+              const qEn = getQuestionEn(question.id);
+              const group = question.groupId ? groupMap.get(question.groupId) : undefined;
+              const prevGroupId =
+                idx > 0 ? filteredQuestions[idx - 1].groupId : undefined;
+              const showGroup = group && group.id !== prevGroupId;
+              const groupEn = group ? getGroupEn(group.id) : undefined;
+
+              return (
+                <React.Fragment key={question.id}>
+                  {showGroup && (
+                    <div className="rounded-2xl border border-[#E6E1D8] border-l-4 border-l-[#1D4ED8] bg-[#F3EFE8] p-5">
+                      <div className="mb-2 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+                        <BilingualText inline vi={group.label} en={groupEn?.label} />
+                      </div>
+                      <BilingualMathText
+                        vi={group.sharedStem}
+                        en={groupEn?.sharedStem}
+                        className="text-sm text-[#131B2E] sm:text-base"
+                      />
+                    </div>
+                  )}
+
+                  <article
+                    id={`practice-q-${question.number}`}
+                    className="scroll-mt-40 rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6"
+                  >
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono-num rounded-lg bg-[#F3EFE8] px-2.5 py-1 text-xs font-bold text-[#131B2E]">
+                        {lang === 'en' ? `Question ${question.number}` : `Câu ${question.number}`}
+                      </span>
+                      {hasAnswered ? (
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                            isCorrect ? 'text-[#047857]' : 'text-[#BE123C]'
+                          }`}
+                        >
+                          {isCorrect ? (
+                            <>
+                              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                              {lang === 'en' ? 'Correct' : 'Chính xác'}
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-4 w-4" aria-hidden="true" />
+                              {lang === 'en'
+                                ? `Incorrect (Answer: ${question.correctKey})`
+                                : `Chưa đúng (Đáp án ${question.correctKey})`}
+                            </>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-[#4B5568]">
+                          {lang === 'en' ? 'Select an answer' : 'Chọn một đáp án'}
+                        </span>
+                      )}
+                    </div>
+
+                    <BilingualMathText
+                      vi={question.prompt}
+                      en={qEn?.prompt}
+                      className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base"
+                    />
+
+                    <div className="space-y-2.5">
+                      {question.choices.map((choice) => {
+                        const isThisSelected = picked === choice.key;
+                        const isThisCorrect = choice.key === question.correctKey;
+
+                        let boxCls =
+                          'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white';
+                        let keyCls = 'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8]';
+
+                        if (hasAnswered) {
+                          if (isThisCorrect) {
+                            boxCls = 'border-[#047857] bg-[#ECFDF5] text-[#131B2E]';
+                            keyCls = 'bg-[#047857] text-white';
+                          } else if (isThisSelected) {
+                            boxCls = 'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E]';
+                            keyCls = 'bg-[#BE123C] text-white';
+                          } else {
+                            boxCls = 'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568]';
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={choice.key}
+                            type="button"
+                            disabled={hasAnswered}
+                            onClick={() => handleSelectChoice(question, choice.key)}
+                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${boxCls} ${
+                              hasAnswered ? 'cursor-default' : ''
+                            }`}
+                          >
+                            <span
+                              className={`font-mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${keyCls}`}
+                            >
+                              {choice.key}
+                            </span>
+                            <div className="min-w-0 flex-1 overflow-x-auto">
+                              <BilingualMathText
+                                vi={choice.content}
+                                en={qEn?.choices?.[choice.key]}
+                                className="text-sm sm:text-[15px]"
+                              />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {hasAnswered && (
+                      <div className="mt-4 space-y-3">
+                        <div className="rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4">
+                          <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+                            {lang === 'en' ? 'Worked Solution' : 'Lời giải chi tiết'}
+                          </div>
+                          <BilingualMathText
+                            vi={question.explanation}
+                            en={qEn?.explanation}
+                            className="text-xs text-[#131B2E] sm:text-sm"
+                          />
+                        </div>
+
+                        {!isCorrect && (
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => handleRetryQuestion(question.id)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-3.5 py-2 text-xs font-semibold text-[#131B2E] hover:bg-[#FAF8F5]"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                              {lang === 'en' ? 'Retry this question' : 'Thử lại câu này'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                </React.Fragment>
+              );
+            })
+          )}
+        </div>
+
+        {/* Sticky 22-question Navigator */}
+        <aside className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs lg:sticky lg:top-36">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#131B2E]">
+              {lang === 'en' ? 'Question Map' : 'Bảng câu hỏi'}
+            </h2>
+            <span className="font-mono-num text-xs font-semibold text-[#4B5568]">
+              {stats.answered}/{exam.totalQuestions}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-6 gap-2 sm:grid-cols-11 lg:grid-cols-5">
+            {exam.questions.map((q) => {
+              const sel = answers[q.id];
+              let tileCls =
+                'border border-[#E6E1D8] bg-[#FAF8F5] text-[#4B5568] hover:border-[#1D4ED8]/50 hover:text-[#131B2E]';
+              if (sel === q.correctKey) {
+                tileCls = 'bg-[#047857] text-white';
+              } else if (sel) {
+                tileCls = 'bg-[#BE123C] text-white';
+              }
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => scrollToQuestion(q.number)}
+                  className={`font-mono-num flex h-9 items-center justify-center rounded-lg text-xs font-bold transition-colors ${tileCls}`}
+                >
+                  {q.number}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 space-y-1.5 border-t border-[#E6E1D8] pt-4 text-xs text-[#4B5568]">
+            <div className="flex items-center justify-between">
+              <span>{lang === 'en' ? 'Correct' : 'Làm đúng'}</span>
+              <span className="font-mono-num font-semibold text-[#047857]">
+                {stats.correct}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span>{lang === 'en' ? 'Incorrect' : 'Làm sai'}</span>
+              <span className="font-mono-num font-semibold text-[#BE123C]">
+                {stats.wrong}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span>{lang === 'en' ? 'Remaining' : 'Chưa làm'}</span>
+              <span className="font-mono-num font-semibold text-[#131B2E]">
+                {stats.unanswered}
+              </span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+};

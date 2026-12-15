@@ -1,0 +1,343 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import katex from 'katex';
+import { EXAMS } from '../../data/exams';
+import {
+  getExamMetaEn,
+  getGroupEn,
+  getQuestionEn,
+} from '../../data/exams/translations_en';
+import { COMPUTATION_CHAPTERS } from '../../data/computations';
+import { THEORY_CHAPTERS } from '../../data/theory';
+import { gradeExam } from '../scoring';
+import {
+  COMPUTATION_KEY,
+  EXAM_PRACTICE_KEY,
+  LANGUAGE_MODE_KEY,
+  THEORY_QUIZ_KEY,
+  WRONG_BANK_KEY,
+  loadComputationAnswers,
+  loadExamPractice,
+  loadLanguageMode,
+  loadTheoryQuizAnswers,
+  loadWrongBank,
+  removeFromWrongBank,
+  saveComputationAnswers,
+  saveExamPractice,
+  saveLanguageMode,
+  saveTheoryQuizAnswers,
+  syncWrongBankFromGrading,
+  upsertWrongBankEntry,
+} from '../storage';
+import type { ChoiceKey } from '../../types/exam';
+
+function assertAllLatexValid(label: string, text: string | undefined): void {
+  if (!text) return;
+  // Extract $$...$$ first, then $...$
+  let stripped = text.replace(/\$\$([\s\S]*?)\$\$/g, (_m, expr: string) => {
+    katex.renderToString(expr.trim(), {
+      displayMode: true,
+      throwOnError: true,
+      strict: 'ignore',
+    });
+    return ' ';
+  });
+  stripped = stripped.replace(/\$([^$\n]+?)\$/g, (_m, expr: string) => {
+    katex.renderToString(expr.trim(), {
+      displayMode: false,
+      throwOnError: true,
+      strict: 'ignore',
+    });
+    return ' ';
+  });
+  if (stripped.includes('$')) {
+    throw new Error(`Unmatched '$' found in ${label}: ${text}`);
+  }
+}
+
+describe('MT1007 Scoring Engine', () => {
+  const sampleExam = EXAMS[0];
+
+  it('awards 10.00 when all 22 questions are answered correctly', () => {
+    const answers: Record<string, ChoiceKey> = {};
+    for (const q of sampleExam.questions) {
+      answers[q.id] = q.correctKey;
+    }
+    const res = gradeExam(sampleExam.id, sampleExam.questions, answers);
+    expect(res.correctCount).toBe(22);
+    expect(res.wrongCount).toBe(0);
+    expect(res.blankCount).toBe(0);
+    expect(res.finalScore).toBe(10);
+  });
+
+  it('deducts 1/5 point per wrong answer and clamps floor at 0.00', () => {
+    const answers: Record<string, ChoiceKey> = {};
+    for (const q of sampleExam.questions) {
+      const wrongChoice = q.choices.find((c) => c.key !== q.correctKey)!;
+      answers[q.id] = wrongChoice.key;
+    }
+    const res = gradeExam(sampleExam.id, sampleExam.questions, answers);
+    expect(res.correctCount).toBe(0);
+    expect(res.wrongCount).toBe(22);
+    expect(res.rawScore).toBeCloseTo(-2, 5);
+    expect(res.finalScore).toBe(0);
+  });
+
+  it('computes exact mixed score (15 correct, 5 wrong, 2 blank -> 6.36)', () => {
+    const answers: Record<string, ChoiceKey | undefined> = {};
+    sampleExam.questions.forEach((q, idx) => {
+      if (idx < 15) {
+        answers[q.id] = q.correctKey;
+      } else if (idx < 20) {
+        answers[q.id] = q.choices.find((c) => c.key !== q.correctKey)!.key;
+      } else {
+        answers[q.id] = undefined;
+      }
+    });
+    const res = gradeExam(sampleExam.id, sampleExam.questions, answers);
+    expect(res.correctCount).toBe(15);
+    expect(res.wrongCount).toBe(5);
+    expect(res.blankCount).toBe(2);
+    expect(res.finalScore).toBe(6.36);
+  });
+
+  it('gives 0.00 for all blank answers', () => {
+    const res = gradeExam(sampleExam.id, sampleExam.questions, {});
+    expect(res.blankCount).toBe(22);
+    expect(res.finalScore).toBe(0);
+  });
+});
+
+describe('Exam Bank & Theory Data Integrity + KaTeX Validation', () => {
+  it('contains 5 complete exams with 22 questions each (110 total)', () => {
+    expect(EXAMS).toHaveLength(5);
+    for (const exam of EXAMS) {
+      expect(exam.questions).toHaveLength(22);
+      const groupIds = new Set(exam.groups.map((g) => g.id));
+      exam.questions.forEach((q, idx) => {
+        expect(q.number).toBe(idx + 1);
+        expect(q.choices).toHaveLength(exam.choiceCount);
+        expect(q.choices.some((c) => c.key === q.correctKey)).toBe(true);
+        if (q.groupId) {
+          expect(groupIds.has(q.groupId)).toBe(true);
+        }
+      });
+    }
+  });
+
+  it('parses every LaTeX expression in all 5 exams cleanly in KaTeX', () => {
+    for (const exam of EXAMS) {
+      for (const grp of exam.groups) {
+        assertAllLatexValid(`${exam.id}/${grp.id}`, grp.sharedStem);
+      }
+      for (const q of exam.questions) {
+        assertAllLatexValid(`${q.id}/prompt`, q.prompt);
+        assertAllLatexValid(`${q.id}/explanation`, q.explanation);
+        for (const c of q.choices) {
+          assertAllLatexValid(`${q.id}/${c.key}`, c.content);
+        }
+      }
+    }
+  });
+
+  it('covers 6 chapters in theory (90 quizzes total) and parses VI + EN LaTeX cleanly in KaTeX', () => {
+    expect(THEORY_CHAPTERS).toHaveLength(6);
+    let totalQuizzes = 0;
+    for (const ch of THEORY_CHAPTERS) {
+      expect(ch.cards.length).toBeGreaterThanOrEqual(4);
+      expect(ch.quizzes).toHaveLength(15);
+      totalQuizzes += ch.quizzes.length;
+      for (const card of ch.cards) {
+        assertAllLatexValid(`${card.id}/body`, card.body);
+        assertAllLatexValid(`${card.id}/bodyEn`, card.bodyEn);
+        assertAllLatexValid(`${card.id}/formula`, card.formula);
+        assertAllLatexValid(`${card.id}/formulaEn`, card.formulaEn);
+        assertAllLatexValid(`${card.id}/trapNote`, card.trapNote);
+        assertAllLatexValid(`${card.id}/trapNoteEn`, card.trapNoteEn);
+      }
+      for (const quiz of ch.quizzes) {
+        expect(quiz.choices).toHaveLength(4);
+        expect(quiz.choices.some((c) => c.key === quiz.correctKey)).toBe(true);
+        assertAllLatexValid(`${quiz.id}/prompt`, quiz.prompt);
+        assertAllLatexValid(`${quiz.id}/promptEn`, quiz.promptEn);
+        assertAllLatexValid(`${quiz.id}/explanation`, quiz.explanation);
+        assertAllLatexValid(`${quiz.id}/explanationEn`, quiz.explanationEn);
+        for (const c of quiz.choices) {
+          assertAllLatexValid(`${quiz.id}/${c.key}`, c.content);
+          assertAllLatexValid(`${quiz.id}/${c.key}-en`, c.contentEn);
+        }
+      }
+    }
+    expect(totalQuizzes).toBe(90);
+  });
+
+  it('provides complete English translations and valid KaTeX for all 5 exams, groups, and 110 questions', () => {
+    const hasVietnameseLetters = /[À-ỹ]/;
+    for (const exam of EXAMS) {
+      expect(getExamMetaEn(exam.id)).toBeDefined();
+      for (const grp of exam.groups) {
+        const grpEn = getGroupEn(grp.id);
+        expect(grpEn).toBeDefined();
+        assertAllLatexValid(`${grp.id}/en`, grpEn?.sharedStem);
+      }
+      for (const q of exam.questions) {
+        const qEn = getQuestionEn(q.id);
+        expect(qEn).toBeDefined();
+        expect(qEn?.prompt.length).toBeGreaterThan(0);
+        expect(qEn?.explanation.length).toBeGreaterThan(0);
+        assertAllLatexValid(`${q.id}/promptEn`, qEn?.prompt);
+        assertAllLatexValid(`${q.id}/explanationEn`, qEn?.explanation);
+        for (const c of q.choices) {
+          if (hasVietnameseLetters.test(c.content)) {
+            expect(qEn?.choices?.[c.key]).toBeDefined();
+          }
+          assertAllLatexValid(`${q.id}/${c.key}-en`, qEn?.choices?.[c.key]);
+        }
+      }
+    }
+  });
+
+  it('covers 6 chapters in computation drills (285 exercises total) with unique IDs, circuit diagrams, and valid VI + EN KaTeX', () => {
+    expect(COMPUTATION_CHAPTERS).toHaveLength(6);
+    expect(COMPUTATION_CHAPTERS.map((c) => c.exercises.length)).toEqual([
+      100, 40, 55, 25, 35, 30,
+    ]);
+    const seenIds = new Set<string>();
+    const seenCircuits = new Set<string>();
+    let totalDrills = 0;
+    for (const ch of COMPUTATION_CHAPTERS) {
+      totalDrills += ch.exercises.length;
+      for (const ex of ch.exercises) {
+        expect(seenIds.has(ex.id)).toBe(false);
+        seenIds.add(ex.id);
+        if (ex.circuitId) {
+          seenCircuits.add(ex.circuitId);
+        }
+        expect(ex.choices).toHaveLength(4);
+        expect(ex.choices.some((c) => c.key === ex.correctKey)).toBe(true);
+        assertAllLatexValid(`${ex.id}/prompt`, ex.prompt);
+        assertAllLatexValid(`${ex.id}/promptEn`, ex.promptEn);
+        assertAllLatexValid(`${ex.id}/hint`, ex.hint);
+        assertAllLatexValid(`${ex.id}/hintEn`, ex.hintEn);
+        assertAllLatexValid(`${ex.id}/solution`, ex.solution);
+        assertAllLatexValid(`${ex.id}/solutionEn`, ex.solutionEn);
+        for (const c of ex.choices) {
+          assertAllLatexValid(`${ex.id}/${c.key}`, c.content);
+          assertAllLatexValid(`${ex.id}/${c.key}-en`, c.contentEn);
+        }
+      }
+    }
+    expect(totalDrills).toBe(285);
+    expect(Array.from(seenCircuits).sort()).toEqual([
+      'cd5-q24',
+      'cd5-q25',
+      'cd5-q26',
+      'cd5-q27',
+    ]);
+  });
+});
+
+describe('Wrong Bank Storage Synchronization', () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    const memoryStorage: Storage = {
+      get length() {
+        return store.size;
+      },
+      clear: () => store.clear(),
+      getItem: (key: string) => store.get(key) ?? null,
+      key: (index: number) => Array.from(store.keys())[index] ?? null,
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        store.set(key, String(value));
+      },
+    };
+    Object.defineProperty(window, 'localStorage', {
+      value: memoryStorage,
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  it('saves wrong and blank questions, removes on retry correct or explicit mastery', () => {
+    const exam = EXAMS[0];
+    const answers1: Record<string, ChoiceKey | undefined> = {};
+    // Q1 wrong, Q2 blank, Q3..Q22 correct
+    answers1[exam.questions[0].id] = exam.questions[0].choices.find(
+      (c) => c.key !== exam.questions[0].correctKey
+    )!.key;
+    answers1[exam.questions[1].id] = undefined;
+    for (let i = 2; i < exam.questions.length; i++) {
+      answers1[exam.questions[i].id] = exam.questions[i].correctKey;
+    }
+
+    const res1 = gradeExam(exam.id, exam.questions, answers1);
+    const saved = syncWrongBankFromGrading(exam.id, res1);
+    expect(saved).toHaveLength(2);
+    expect(saved.map((e) => e.questionId)).toEqual([
+      exam.questions[0].id,
+      exam.questions[1].id,
+    ]);
+    expect(saved[0].reason).toBe('wrong');
+    expect(saved[1].reason).toBe('blank');
+    expect(window.localStorage.getItem(WRONG_BANK_KEY)).not.toBeNull();
+
+    // Master Q1 via WrongReview removal
+    const afterMaster = removeFromWrongBank(exam.questions[0].id);
+    expect(afterMaster).toHaveLength(1);
+    expect(afterMaster[0].questionId).toBe(exam.questions[1].id);
+    expect(loadWrongBank()).toHaveLength(1);
+
+    // Retry exam and answer Q2 correctly -> Q2 removed automatically
+    const answers2: Record<string, ChoiceKey> = {};
+    for (const q of exam.questions) {
+      answers2[q.id] = q.correctKey;
+    }
+    const res2 = gradeExam(exam.id, exam.questions, answers2);
+    const afterExam2 = syncWrongBankFromGrading(exam.id, res2);
+    expect(afterExam2).toHaveLength(0);
+  });
+
+  it('persists and resets theory quiz answers in localStorage', () => {
+    expect(loadTheoryQuizAnswers()).toEqual({});
+
+    saveTheoryQuizAnswers({ 'ms-q1': 'B', 'app-q1': 'A' });
+    expect(window.localStorage.getItem(THEORY_QUIZ_KEY)).not.toBeNull();
+    expect(loadTheoryQuizAnswers()).toEqual({ 'ms-q1': 'B', 'app-q1': 'A' });
+
+    // Ignores invalid entries written manually to storage
+    window.localStorage.setItem(
+      THEORY_QUIZ_KEY,
+      JSON.stringify({ 'ms-q1': 'C', bad: 'Z', num: 123 })
+    );
+    expect(loadTheoryQuizAnswers()).toEqual({ 'ms-q1': 'C' });
+
+    // Clearing chapter entry removes only that entry
+    saveTheoryQuizAnswers({ 'app-q1': 'A' });
+    expect(loadTheoryQuizAnswers()).toEqual({ 'app-q1': 'A' });
+  });
+
+  it('persists language mode, exam practice answers, computation drills, and practice mistakes', () => {
+    expect(loadLanguageMode()).toBe('vi');
+    saveLanguageMode('bilingual');
+    expect(window.localStorage.getItem(LANGUAGE_MODE_KEY)).toBe('bilingual');
+    expect(loadLanguageMode()).toBe('bilingual');
+
+    saveExamPractice('hk241-1111', { 'hk241-1111-q01': 'C', 'hk241-1111-q02': 'A' });
+    expect(window.localStorage.getItem(EXAM_PRACTICE_KEY)).not.toBeNull();
+    expect(loadExamPractice('hk241-1111')).toEqual({
+      'hk241-1111-q01': 'C',
+      'hk241-1111-q02': 'A',
+    });
+
+    saveComputationAnswers({ 'comp-ms-1': 'B', 'comp-ed-5': 'B' });
+    expect(window.localStorage.getItem(COMPUTATION_KEY)).not.toBeNull();
+    expect(loadComputationAnswers()).toEqual({ 'comp-ms-1': 'B', 'comp-ed-5': 'B' });
+
+    const updated = upsertWrongBankEntry('hk241-1111', 'hk241-1111-q02', 'A');
+    expect(updated).toHaveLength(1);
+    expect(updated[0].reason).toBe('wrong');
+    expect(updated[0].lastSelected).toBe('A');
+  });
+});
