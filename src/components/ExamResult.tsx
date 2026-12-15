@@ -60,24 +60,24 @@ export const ExamResult: React.FC<ExamResultProps> = ({
   return (
     <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       {/* Score Summary Card */}
-      <div className="mb-8 rounded-2xl border border-[#E6E1D8] bg-white p-6 shadow-xs sm:p-8">
+      <div className="mb-8 rounded-2xl border border-[#E6E1D8] bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFE8] px-3 py-1 text-xs font-semibold text-[#131B2E]">
-              <BookCheck className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFE8] px-3 py-1 text-xs font-semibold text-[#131B2E] dark:bg-slate-800 dark:text-slate-200">
+              <BookCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-blue-400" aria-hidden="true" />
               {lang === 'en' ? 'Exam Result' : 'Kết quả bài thi'} ·{' '}
               <BilingualText inline vi={exam.semester} en={metaEn?.semester} /> (
               {lang === 'en' ? 'Code' : 'Mã đề'} {exam.examCode})
             </span>
-            <h1 className="font-editorial mt-3 text-3xl font-bold text-[#131B2E] sm:text-4xl">
+            <h1 className="font-editorial mt-3 text-3xl font-bold text-[#131B2E] sm:text-4xl dark:text-slate-100">
               <BilingualText vi={exam.title} en={metaEn?.title} />
             </h1>
             {missedCount > 0 ? (
-              <p className="mt-2 text-sm text-[#4B5568]">
+              <p className="mt-2 text-sm text-[#4B5568] dark:text-slate-300">
                 {lang === 'en' ? (
                   <>
                     Automatically saved{' '}
-                    <span className="font-mono-num font-bold text-[#BE123C]">
+                    <span className="font-mono-num font-bold text-[#BE123C] dark:text-rose-400">
                       {missedCount}
                     </span>{' '}
                     missed/blank questions to <strong>Review Mistakes</strong>.
@@ -85,7 +85,7 @@ export const ExamResult: React.FC<ExamResultProps> = ({
                 ) : (
                   <>
                     Đã tự động lưu{' '}
-                    <span className="font-mono-num font-bold text-[#BE123C]">
+                    <span className="font-mono-num font-bold text-[#BE123C] dark:text-rose-400">
                       {missedCount}
                     </span>{' '}
                     câu sai và bỏ trống vào mục <strong>Luyện lại câu sai</strong>.
@@ -93,7 +93,7 @@ export const ExamResult: React.FC<ExamResultProps> = ({
                 )}
               </p>
             ) : (
-              <p className="mt-2 text-sm font-semibold text-[#047857]">
+              <p className="mt-2 text-sm font-semibold text-[#047857] dark:text-emerald-400">
                 {lang === 'en'
                   ? `Perfect! You answered all ${exam.totalQuestions} questions correctly.`
                   : `Xuất sắc! Bạn trả lời đúng toàn bộ ${exam.totalQuestions} câu hỏi.`}
@@ -101,21 +101,21 @@ export const ExamResult: React.FC<ExamResultProps> = ({
             )}
           </div>
 
-          <div className="shrink-0 rounded-2xl border border-[#E6E1D8] bg-[#FAF8F5] px-7 py-5 text-center">
-            <div className="text-xs font-semibold tracking-wide text-[#4B5568] uppercase">
+          <div className="shrink-0 rounded-2xl border border-[#E6E1D8] bg-[#FAF8F5] px-7 py-5 text-center dark:border-slate-700 dark:bg-slate-800">
+            <div className="text-xs font-semibold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
               {lang === 'en' ? 'Final Score' : 'Điểm tổng kết'}
             </div>
             <div
               data-testid="final-score"
-              className="font-mono-num mt-1 text-4xl font-bold text-[#1D4ED8] sm:text-5xl"
+              className="font-mono-num mt-1 text-4xl font-bold text-[#1D4ED8] sm:text-5xl dark:text-blue-400"
             >
               {result.finalScore.toFixed(2)}
             </div>
-            <div className="font-mono-num mt-0.5 text-xs text-[#4B5568]">
+            <div className="font-mono-num mt-0.5 text-xs text-[#4B5568] dark:text-slate-400">
               {lang === 'en' ? 'out of 10.00' : 'thang điểm 10.00'}
             </div>
             {wasClamped && (
-              <div className="font-mono-num mt-1.5 rounded-md bg-[#FFF1F2] px-2 py-0.5 text-[11px] font-medium text-[#BE123C]">
+              <div className="font-mono-num mt-1.5 rounded-md bg-[#FFF1F2] px-2 py-0.5 text-[11px] font-medium text-[#BE123C] dark:bg-rose-950/60 dark:text-rose-300">
                 {lang === 'en' ? 'Raw' : 'Điểm gốc'} {result.rawScore.toFixed(2)} →{' '}
                 {lang === 'en' ? 'floor 0.00' : 'sàn 0.00'}
               </div>
@@ -124,61 +124,61 @@ export const ExamResult: React.FC<ExamResultProps> = ({
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex items-center justify-between rounded-xl border border-[#047857]/20 bg-[#ECFDF5] px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl border border-[#047857]/20 bg-[#ECFDF5] px-4 py-3 dark:border-emerald-500/30 dark:bg-emerald-950/40">
             <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-5 w-5 text-[#047857]" aria-hidden="true" />
+              <CheckCircle2 className="h-5 w-5 text-[#047857] dark:text-emerald-400" aria-hidden="true" />
               <div>
-                <div className="text-xs font-medium text-[#047857]">
+                <div className="text-xs font-medium text-[#047857] dark:text-emerald-300">
                   {lang === 'en' ? 'Correct' : 'Câu đúng'}
                 </div>
-                <div className="font-mono-num text-lg font-bold text-[#131B2E]">
+                <div className="font-mono-num text-lg font-bold text-[#131B2E] dark:text-slate-100">
                   {result.correctCount} {lang === 'en' ? 'qs' : 'câu'}
                 </div>
               </div>
             </div>
-            <span className="font-mono-num text-sm font-bold text-[#047857]">
+            <span className="font-mono-num text-sm font-bold text-[#047857] dark:text-emerald-400">
               +{result.earnedPoints.toFixed(2)}
             </span>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-[#BE123C]/20 bg-[#FFF1F2] px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl border border-[#BE123C]/20 bg-[#FFF1F2] px-4 py-3 dark:border-rose-500/30 dark:bg-rose-950/40">
             <div className="flex items-center gap-2.5">
-              <XCircle className="h-5 w-5 text-[#BE123C]" aria-hidden="true" />
+              <XCircle className="h-5 w-5 text-[#BE123C] dark:text-rose-400" aria-hidden="true" />
               <div>
-                <div className="text-xs font-medium text-[#BE123C]">
+                <div className="text-xs font-medium text-[#BE123C] dark:text-rose-300">
                   {lang === 'en' ? 'Wrong (−1/5)' : 'Câu sai (trừ 1/5)'}
                 </div>
-                <div className="font-mono-num text-lg font-bold text-[#131B2E]">
+                <div className="font-mono-num text-lg font-bold text-[#131B2E] dark:text-slate-100">
                   {result.wrongCount} {lang === 'en' ? 'qs' : 'câu'}
                 </div>
               </div>
             </div>
-            <span className="font-mono-num text-sm font-bold text-[#BE123C]">
+            <span className="font-mono-num text-sm font-bold text-[#BE123C] dark:text-rose-400">
               −{result.deductedPoints.toFixed(2)}
             </span>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-[#B45309]/20 bg-[#FFFBEB] px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl border border-[#B45309]/20 bg-[#FFFBEB] px-4 py-3 dark:border-amber-500/30 dark:bg-amber-950/40">
             <div className="flex items-center gap-2.5">
-              <MinusCircle className="h-5 w-5 text-[#B45309]" aria-hidden="true" />
+              <MinusCircle className="h-5 w-5 text-[#B45309] dark:text-amber-400" aria-hidden="true" />
               <div>
-                <div className="text-xs font-medium text-[#B45309]">
+                <div className="text-xs font-medium text-[#B45309] dark:text-amber-300">
                   {lang === 'en' ? 'Blank' : 'Bỏ trống'}
                 </div>
-                <div className="font-mono-num text-lg font-bold text-[#131B2E]">
+                <div className="font-mono-num text-lg font-bold text-[#131B2E] dark:text-slate-100">
                   {result.blankCount} {lang === 'en' ? 'qs' : 'câu'}
                 </div>
               </div>
             </div>
-            <span className="font-mono-num text-sm font-bold text-[#B45309]">0.00</span>
+            <span className="font-mono-num text-sm font-bold text-[#B45309] dark:text-amber-400">0.00</span>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E6E1D8] pt-5">
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E6E1D8] pt-5 dark:border-slate-800">
           <button
             type="button"
             onClick={onBackToList}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-4 py-2.5 text-sm font-semibold text-[#131B2E] transition-colors hover:bg-[#FAF8F5]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-4 py-2.5 text-sm font-semibold text-[#131B2E] transition-colors hover:bg-[#FAF8F5] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {lang === 'en' ? 'Exam List' : 'Về danh sách đề'}
@@ -187,7 +187,7 @@ export const ExamResult: React.FC<ExamResultProps> = ({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#1D4ED8]/30 bg-[#EFF4FF] px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#1D4ED8] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#1D4ED8]/30 bg-[#EFF4FF] px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#1D4ED8] hover:text-white dark:border-blue-500/40 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             {lang === 'en' ? 'Retake Exam' : 'Làm lại đề này'}
@@ -210,17 +210,17 @@ export const ExamResult: React.FC<ExamResultProps> = ({
 
       {/* Filter Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-editorial text-2xl font-bold text-[#131B2E]">
+        <h2 className="font-editorial text-2xl font-bold text-[#131B2E] dark:text-slate-100">
           {lang === 'en' ? 'Answer Key & Worked Solutions' : 'Đáp án & Lời giải chi tiết'}
         </h2>
-        <div className="flex items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#F3EFE8] p-1 text-xs font-semibold">
+        <div className="flex items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#F3EFE8] p-1 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
           <button
             type="button"
             onClick={() => setFilter('all')}
             className={`rounded-lg px-3 py-1.5 transition-colors ${
               filter === 'all'
-                ? 'bg-white text-[#131B2E] shadow-xs'
-                : 'text-[#4B5568] hover:text-[#131B2E]'
+                ? 'bg-white text-[#131B2E] shadow-xs dark:bg-slate-900 dark:text-slate-100'
+                : 'text-[#4B5568] hover:text-[#131B2E] dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             {lang === 'en' ? 'All' : 'Tất cả'} ({exam.totalQuestions})
@@ -230,8 +230,8 @@ export const ExamResult: React.FC<ExamResultProps> = ({
             onClick={() => setFilter('missed')}
             className={`rounded-lg px-3 py-1.5 transition-colors ${
               filter === 'missed'
-                ? 'bg-white text-[#BE123C] shadow-xs'
-                : 'text-[#4B5568] hover:text-[#131B2E]'
+                ? 'bg-white text-[#BE123C] shadow-xs dark:bg-slate-900 dark:text-rose-400'
+                : 'text-[#4B5568] hover:text-[#131B2E] dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             {lang === 'en' ? 'Missed' : 'Sai / Bỏ trống'} ({missedCount})
@@ -241,8 +241,8 @@ export const ExamResult: React.FC<ExamResultProps> = ({
             onClick={() => setFilter('correct')}
             className={`rounded-lg px-3 py-1.5 transition-colors ${
               filter === 'correct'
-                ? 'bg-white text-[#047857] shadow-xs'
-                : 'text-[#4B5568] hover:text-[#131B2E]'
+                ? 'bg-white text-[#047857] shadow-xs dark:bg-slate-900 dark:text-emerald-400'
+                : 'text-[#4B5568] hover:text-[#131B2E] dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             {lang === 'en' ? 'Correct' : 'Đúng'} ({result.correctCount})
@@ -266,7 +266,8 @@ export const ExamResult: React.FC<ExamResultProps> = ({
             detail.status === 'correct'
               ? {
                   label: lang === 'en' ? 'Correct' : 'Đúng',
-                  badgeClass: 'bg-[#ECFDF5] text-[#047857] ring-1 ring-[#047857]/25',
+                  badgeClass:
+                    'bg-[#ECFDF5] text-[#047857] ring-1 ring-[#047857]/25 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-500/35',
                   deltaText: `+${detail.delta.toFixed(2)}`,
                 }
               : detail.status === 'wrong'
@@ -275,34 +276,36 @@ export const ExamResult: React.FC<ExamResultProps> = ({
                       lang === 'en'
                         ? `Wrong (picked ${detail.selected})`
                         : `Sai (chọn ${detail.selected})`,
-                    badgeClass: 'bg-[#FFF1F2] text-[#BE123C] ring-1 ring-[#BE123C]/25',
+                    badgeClass:
+                      'bg-[#FFF1F2] text-[#BE123C] ring-1 ring-[#BE123C]/25 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-500/35',
                     deltaText: `${detail.delta.toFixed(2)}`,
                   }
                 : {
                     label: lang === 'en' ? 'Blank' : 'Bỏ trống',
-                    badgeClass: 'bg-[#FFFBEB] text-[#B45309] ring-1 ring-[#B45309]/25',
+                    badgeClass:
+                      'bg-[#FFFBEB] text-[#B45309] ring-1 ring-[#B45309]/25 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/35',
                     deltaText: '0.00',
                   };
 
           return (
             <React.Fragment key={question.id}>
               {showGroupHeader && (
-                <div className="rounded-2xl border border-[#E6E1D8] border-l-4 border-l-[#1D4ED8] bg-[#F3EFE8] p-4 sm:p-5">
-                  <div className="mb-1.5 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+                <div className="rounded-2xl border border-[#E6E1D8] border-l-4 border-l-[#1D4ED8] bg-[#F3EFE8] p-4 sm:p-5 dark:border-slate-700 dark:border-l-blue-500 dark:bg-slate-800/80">
+                  <div className="mb-1.5 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-blue-400">
                     <BilingualText inline vi={group.label} en={groupEn?.label} />
                   </div>
                   <BilingualMathText
                     vi={group.sharedStem}
                     en={groupEn?.sharedStem}
-                    className="text-sm text-[#131B2E]"
+                    className="text-sm text-[#131B2E] dark:text-slate-100"
                   />
                 </div>
               )}
 
-              <article className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6">
+              <article className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono-num rounded-lg bg-[#F3EFE8] px-2.5 py-1 text-xs font-bold text-[#131B2E]">
+                    <span className="font-mono-num rounded-lg bg-[#F3EFE8] px-2.5 py-1 text-xs font-bold text-[#131B2E] dark:bg-slate-800 dark:text-slate-100">
                       {lang === 'en' ? `Question ${question.number}` : `Câu ${question.number}`}
                     </span>
                     <span
@@ -311,17 +314,17 @@ export const ExamResult: React.FC<ExamResultProps> = ({
                       {statusMeta.label}
                     </span>
                   </div>
-                  <span className="font-mono-num text-xs font-bold text-[#4B5568]">
+                  <span className="font-mono-num text-xs font-bold text-[#4B5568] dark:text-slate-400">
                     {lang === 'en' ? 'Score' : 'Điểm câu'}: {statusMeta.deltaText} ·{' '}
                     {lang === 'en' ? 'Correct' : 'Đáp án đúng'}:{' '}
-                    <span className="text-[#047857]">{detail.correctKey}</span>
+                    <span className="text-[#047857] dark:text-emerald-400">{detail.correctKey}</span>
                   </span>
                 </div>
 
                 <BilingualMathText
                   vi={question.prompt}
                   en={qEn?.prompt}
-                  className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base"
+                  className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base dark:text-slate-100"
                 />
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -330,14 +333,18 @@ export const ExamResult: React.FC<ExamResultProps> = ({
                     const isSelectedWrong =
                       detail.status === 'wrong' && choice.key === detail.selected;
 
-                    let boxClass = 'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#4B5568]';
-                    let badgeClass = 'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8]';
+                    let boxClass =
+                      'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#4B5568] dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300';
+                    let badgeClass =
+                      'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8] dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700';
 
                     if (isCorrect) {
-                      boxClass = 'border-[#047857] bg-[#ECFDF5] text-[#131B2E]';
+                      boxClass =
+                        'border-[#047857] bg-[#ECFDF5] text-[#131B2E] dark:border-emerald-500 dark:bg-emerald-950/45 dark:text-slate-100';
                       badgeClass = 'bg-[#047857] text-white';
                     } else if (isSelectedWrong) {
-                      boxClass = 'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E]';
+                      boxClass =
+                        'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] dark:border-rose-500 dark:bg-rose-950/45 dark:text-slate-100';
                       badgeClass = 'bg-[#BE123C] text-white';
                     }
 
@@ -363,14 +370,14 @@ export const ExamResult: React.FC<ExamResultProps> = ({
                   })}
                 </div>
 
-                <div className="mt-4 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4">
-                  <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+                <div className="mt-4 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                  <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-blue-400">
                     {lang === 'en' ? 'Worked Solution' : 'Lời giải chi tiết'}
                   </div>
                   <BilingualMathText
                     vi={question.explanation}
                     en={qEn?.explanation}
-                    className="text-xs text-[#131B2E] sm:text-sm"
+                    className="text-xs text-[#131B2E] sm:text-sm dark:text-slate-200"
                   />
                 </div>
               </article>

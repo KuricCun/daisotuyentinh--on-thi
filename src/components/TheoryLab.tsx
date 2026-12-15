@@ -98,25 +98,28 @@ export const TheoryLab: React.FC = () => {
   return (
     <section className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">
       {/* Showcase Hero Banner */}
-      <div className="hero-mesh relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#4338CA] p-6 text-white shadow-lg sm:p-8">
+      <div className="hero-mesh relative mb-7 overflow-hidden rounded-3xl bg-[#312E81] bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#4338CA] p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-indigo-100 ring-1 ring-white/20 backdrop-blur-xs">
               <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
               <BilingualText
                 inline
+                variant="hero"
                 vi="Tổng hợp trọng tâm từ Slide Chủ đề 2–10 · 90 câu Quiz"
                 en="Key Concepts from Slides 2–10 · 90 Theory Quizzes"
               />
             </span>
             <h1 className="font-editorial mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">
               <BilingualText
+                variant="hero"
                 vi="Luyện lý thuyết & Bẫy đề thi"
                 en="Theory Summary & Exam Traps"
               />
             </h1>
             <p className="mt-2 text-sm text-indigo-100 sm:text-base">
               <BilingualText
+                variant="hero"
                 vi="Chọn từng chương để ôn lại công thức cốt lõi, nhận diện lỗi dễ mất điểm và làm 15 câu trắc nghiệm lý thuyết mỗi chương."
                 en="Select any chapter to review core theorems, common pitfalls, and 15 conceptual quiz questions per chapter."
               />
@@ -160,8 +163,8 @@ export const TheoryLab: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start">
         {/* Chapter Selector */}
-        <aside className="rounded-2xl border border-[#E6E1D8] bg-white p-3 shadow-xs">
-          <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase">
+        <aside className="rounded-2xl border border-[#E6E1D8] bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+          <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
             {lang === 'en' ? '6 Core Chapters' : '6 Chuyên đề trọng tâm'}
           </div>
           <div className="space-y-1.5">
@@ -186,7 +189,7 @@ export const TheoryLab: React.FC = () => {
                   className={`w-full rounded-xl px-3 py-2.5 text-left transition-all ${
                     isSelected
                       ? `${theme.activeBg} ${theme.activeText} ${theme.activeRing}`
-                      : 'text-[#131B2E] hover:bg-[#FAF8F5]'
+                      : 'text-[#131B2E] hover:bg-[#FAF8F5] dark:text-slate-200 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -198,7 +201,7 @@ export const TheoryLab: React.FC = () => {
                     </span>
                     <span className="font-mono-num text-[11px] font-semibold">
                       {answered > 0 ? (
-                        <span className="text-[#047857]">
+                        <span className="text-[#047857] dark:text-emerald-400">
                           {correct}/{chapter.quizzes.length}{' '}
                           {lang === 'en' ? 'ok' : 'đúng'}
                         </span>
@@ -216,7 +219,7 @@ export const TheoryLab: React.FC = () => {
                       enClassName="mt-0.5 text-xs"
                     />
                   </div>
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/5">
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/5 dark:bg-slate-800">
                     <div
                       className={`h-full rounded-full bg-gradient-to-r ${theme.barGradient}`}
                       style={{ width: `${pct}%` }}
@@ -230,7 +233,7 @@ export const TheoryLab: React.FC = () => {
 
         {/* Chapter Content */}
         <div className="min-w-0 space-y-5">
-          <div className="overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs">
+          <div className="overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div className={`h-1.5 w-full bg-gradient-to-r ${activeTheme.stripGradient}`} />
             <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div>
@@ -243,10 +246,10 @@ export const TheoryLab: React.FC = () => {
                     en={activeChapter.slideRefEn}
                   />
                 </span>
-                <h2 className="font-editorial mt-2 text-2xl font-bold text-[#131B2E] sm:text-3xl">
+                <h2 className="font-editorial mt-2 text-2xl font-bold text-[#131B2E] sm:text-3xl dark:text-slate-100">
                   <BilingualText vi={activeChapter.title} en={activeChapter.titleEn} />
                 </h2>
-                <p className="mt-1 text-sm text-[#4B5568]">
+                <p className="mt-1 text-sm text-[#4B5568] dark:text-slate-400">
                   <BilingualText
                     vi={activeChapter.subtitle}
                     en={activeChapter.subtitleEn}
@@ -254,14 +257,14 @@ export const TheoryLab: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#F3EFE8] p-1">
+              <div className="flex shrink-0 items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#F3EFE8] p-1 dark:border-slate-800 dark:bg-slate-950">
                 <button
                   type="button"
                   onClick={() => setSubTab('cards')}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                     subTab === 'cards'
-                      ? `bg-white ${activeTheme.activeText} shadow-xs`
-                      : 'text-[#4B5568] hover:text-[#131B2E]'
+                      ? `bg-white ${activeTheme.activeText} shadow-xs dark:bg-slate-800`
+                      : 'text-[#4B5568] hover:text-[#131B2E] dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <Lightbulb className="h-4 w-4" aria-hidden="true" />
@@ -272,8 +275,8 @@ export const TheoryLab: React.FC = () => {
                   onClick={() => setSubTab('quiz')}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                     subTab === 'quiz'
-                      ? `bg-white ${activeTheme.activeText} shadow-xs`
-                      : 'text-[#4B5568] hover:text-[#131B2E]'
+                      ? `bg-white ${activeTheme.activeText} shadow-xs dark:bg-slate-800`
+                      : 'text-[#4B5568] hover:text-[#131B2E] dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <ListChecks className="h-4 w-4" aria-hidden="true" />
@@ -291,13 +294,13 @@ export const TheoryLab: React.FC = () => {
                     ? {
                         label: lang === 'en' ? 'Exam Trap' : 'Bẫy đề thi',
                         icon: <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />,
-                        cls: 'bg-[#FFF1F2] text-[#BE123C]',
+                        cls: 'bg-[#FFF1F2] text-[#BE123C] dark:bg-rose-950/60 dark:text-rose-300',
                       }
                     : card.kind === 'formula'
                       ? {
                           label: lang === 'en' ? 'Core Formula' : 'Công thức cốt lõi',
                           icon: <FunctionSquare className="h-3.5 w-3.5" aria-hidden="true" />,
-                          cls: 'bg-[#ECFDF5] text-[#047857]',
+                          cls: 'bg-[#ECFDF5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300',
                         }
                       : {
                           label: lang === 'en' ? 'Key Concept' : 'Kiến thức trọng tâm',
@@ -308,7 +311,7 @@ export const TheoryLab: React.FC = () => {
                 return (
                   <article
                     key={card.id}
-                    className="card-lift rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs hover:shadow-sm sm:p-6"
+                    className="card-lift rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs hover:shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900/90"
                   >
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${badge.cls}`}
@@ -317,36 +320,36 @@ export const TheoryLab: React.FC = () => {
                       {badge.label}
                     </span>
 
-                    <h3 className="font-editorial mt-3 text-xl font-bold text-[#131B2E] sm:text-2xl">
+                    <h3 className="font-editorial mt-3 text-xl font-bold text-[#131B2E] sm:text-2xl dark:text-slate-100">
                       <BilingualText vi={card.title} en={card.titleEn} />
                     </h3>
 
                     <BilingualMathText
                       vi={card.body}
                       en={card.bodyEn}
-                      className="mt-2 text-sm text-[#131B2E] sm:text-[15px]"
+                      className="mt-2 text-sm text-[#131B2E] sm:text-[15px] dark:text-slate-200"
                     />
 
                     {card.formula && (
-                      <div className="mt-3.5 overflow-x-auto rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-4 py-3">
+                      <div className="mt-3.5 overflow-x-auto rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-4 py-3 dark:border-slate-800 dark:bg-slate-950/70">
                         <BilingualMathText
                           vi={card.formula}
                           en={card.formulaEn}
-                          className="text-sm text-[#131B2E]"
+                          className="text-sm text-[#131B2E] dark:text-slate-100"
                         />
                       </div>
                     )}
 
                     {card.trapNote && (
-                      <div className="mt-3.5 rounded-xl border border-[#B45309]/25 border-l-4 border-l-[#B45309] bg-[#FFFBEB] p-3.5">
-                        <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#B45309] uppercase">
+                      <div className="mt-3.5 rounded-xl border border-[#B45309]/25 border-l-4 border-l-[#B45309] bg-[#FFFBEB] p-3.5 dark:border-amber-500/35 dark:border-l-amber-400 dark:bg-amber-950/35">
+                        <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#B45309] uppercase dark:text-amber-300">
                           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                           {lang === 'en' ? 'Watch Out' : 'Lưu ý tránh mất điểm'}
                         </div>
                         <BilingualMathText
                           vi={card.trapNote}
                           en={card.trapNoteEn}
-                          className="text-xs text-[#131B2E] sm:text-sm"
+                          className="text-xs text-[#131B2E] sm:text-sm dark:text-amber-100"
                         />
                       </div>
                     )}
@@ -356,15 +359,15 @@ export const TheoryLab: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E1D8] bg-white px-4 py-3 text-sm shadow-xs">
-                <div className="text-[#131B2E]">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E1D8] bg-white px-4 py-3 text-sm shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+                <div className="text-[#131B2E] dark:text-slate-200">
                   {lang === 'en' ? 'Chapter progress: ' : 'Tiến độ chương: '}
                   <span className={`font-mono-num font-bold ${activeTheme.badgeText}`}>
                     {chapterStats.answered}/{chapterStats.total}
                   </span>{' '}
                   {lang === 'en' ? 'answered' : 'câu'} ·{' '}
                   {lang === 'en' ? 'Correct: ' : 'Đúng '}
-                  <span className="font-mono-num font-bold text-[#047857]">
+                  <span className="font-mono-num font-bold text-[#047857] dark:text-emerald-400">
                     {chapterStats.correct}
                   </span>{' '}
                   {lang === 'en' ? '' : 'câu'}
@@ -373,7 +376,7 @@ export const TheoryLab: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleResetChapterQuiz}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#131B2E] hover:bg-[#F3EFE8]"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#131B2E] hover:bg-[#F3EFE8] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     {lang === 'en' ? 'Reset Chapter Quiz' : 'Làm lại Quiz chương này'}
@@ -389,7 +392,7 @@ export const TheoryLab: React.FC = () => {
                 return (
                   <article
                     key={quiz.id}
-                    className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6"
+                    className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900/90"
                   >
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span
@@ -400,7 +403,9 @@ export const TheoryLab: React.FC = () => {
                       {isAnswered && (
                         <span
                           className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                            isRight ? 'text-[#047857]' : 'text-[#BE123C]'
+                            isRight
+                              ? 'text-[#047857] dark:text-emerald-400'
+                              : 'text-[#BE123C] dark:text-rose-400'
                           }`}
                         >
                           {isRight ? (
@@ -423,7 +428,7 @@ export const TheoryLab: React.FC = () => {
                     <BilingualMathText
                       vi={quiz.prompt}
                       en={quiz.promptEn}
-                      className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base"
+                      className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base dark:text-slate-100"
                     />
 
                     <div className="space-y-2">
@@ -432,18 +437,22 @@ export const TheoryLab: React.FC = () => {
                         const isThisCorrect = choice.key === quiz.correctKey;
 
                         let boxCls =
-                          'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white';
-                        let keyCls = 'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8]';
+                          'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white dark:border-slate-700/80 dark:bg-slate-950/50 dark:text-slate-100 dark:hover:border-sky-500/60 dark:hover:bg-slate-800/80';
+                        let keyCls =
+                          'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8] dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700';
 
                         if (isAnswered) {
                           if (isThisCorrect) {
-                            boxCls = 'border-[#047857] bg-[#ECFDF5] text-[#131B2E]';
-                            keyCls = 'bg-[#047857] text-white';
+                            boxCls =
+                              'border-[#047857] bg-[#ECFDF5] text-[#131B2E] dark:border-emerald-500/60 dark:bg-emerald-950/45 dark:text-slate-100';
+                            keyCls = 'bg-[#047857] text-white dark:bg-emerald-600';
                           } else if (isThisSelected) {
-                            boxCls = 'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E]';
-                            keyCls = 'bg-[#BE123C] text-white';
+                            boxCls =
+                              'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] dark:border-rose-500/60 dark:bg-rose-950/45 dark:text-slate-100';
+                            keyCls = 'bg-[#BE123C] text-white dark:bg-rose-600';
                           } else {
-                            boxCls = 'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568]';
+                            boxCls =
+                              'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568] dark:border-slate-800 dark:bg-slate-950/30 dark:text-slate-500';
                           }
                         }
 
@@ -475,14 +484,14 @@ export const TheoryLab: React.FC = () => {
                     </div>
 
                     {isAnswered && (
-                      <div className="mt-4 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-3.5">
-                        <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+                      <div className="mt-4 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                        <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-sky-400">
                           {lang === 'en' ? 'Explanation' : 'Giải thích'}
                         </div>
                         <BilingualMathText
                           vi={quiz.explanation}
                           en={quiz.explanationEn}
-                          className="text-xs sm:text-sm"
+                          className="text-xs sm:text-sm dark:text-slate-200"
                         />
                       </div>
                     )}

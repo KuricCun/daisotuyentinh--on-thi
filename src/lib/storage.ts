@@ -11,9 +11,11 @@ export const THEORY_QUIZ_KEY = 'dstt_theory_quiz_v1';
 export const LANGUAGE_MODE_KEY = 'dstt_lang_mode_v1';
 export const EXAM_PRACTICE_KEY = 'dstt_exam_practice_v1';
 export const COMPUTATION_KEY = 'dstt_computation_v1';
+export const THEME_MODE_KEY = 'dstt_theme_mode_v1';
 
 export type TheoryQuizChoiceKey = 'A' | 'B' | 'C' | 'D';
 export type LanguageMode = 'vi' | 'bilingual' | 'en';
+export type ThemeMode = 'light' | 'dark';
 
 function safeGetStorage(): Storage | null {
   try {
@@ -310,6 +312,42 @@ export function saveComputationAnswers(
   if (!storage) return;
   try {
     storage.setItem(COMPUTATION_KEY, JSON.stringify(answers));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadThemeMode(): ThemeMode {
+  const storage = safeGetStorage();
+  if (storage) {
+    try {
+      const raw = storage.getItem(THEME_MODE_KEY);
+      if (raw === 'light' || raw === 'dark') {
+        return raw;
+      }
+    } catch {
+      // Fall through to system preference
+    }
+  }
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
+      return 'dark';
+    }
+  } catch {
+    // Ignore matchMedia errors
+  }
+  return 'light';
+}
+
+export function saveThemeMode(mode: ThemeMode): void {
+  const storage = safeGetStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(THEME_MODE_KEY, mode);
   } catch {
     // Ignore storage quota errors
   }

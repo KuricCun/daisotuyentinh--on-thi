@@ -53,19 +53,21 @@ export const ExamList: React.FC<ExamListProps> = ({
   return (
     <section className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">
       {/* Showcase Hero Banner */}
-      <div className="hero-mesh relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#2563EB] p-6 text-white shadow-lg sm:p-8">
+      <div className="hero-mesh relative mb-8 overflow-hidden rounded-3xl bg-[#1E3A8A] bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#2563EB] p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-sky-100 ring-1 ring-white/20 backdrop-blur-xs">
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <BilingualText
                 inline
+                variant="hero"
                 vi="Ngân hàng 5 đề thi gốc MT1007"
                 en="5 Official MT1007 Final Exams"
               />
             </span>
             <h1 className="font-editorial mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">
               <BilingualText
+                variant="hero"
                 vi="Luyện đề thi Cuối kỳ Đại số tuyến tính"
                 en="Linear Algebra Final Exam Practice"
               />
@@ -135,6 +137,7 @@ export const ExamList: React.FC<ExamListProps> = ({
               <Scale className="h-4 w-4 text-sky-300" aria-hidden="true" />
               <BilingualText
                 inline
+                variant="hero"
                 vi="Quy chế chấm điểm MT1007"
                 en="MT1007 Grading Rule"
               />
@@ -184,7 +187,7 @@ export const ExamList: React.FC<ExamListProps> = ({
           return (
             <article
               key={exam.id}
-              className="card-lift group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs hover:border-[#1D4ED8]/40 hover:shadow-md"
+              className="card-lift group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs hover:border-[#1D4ED8]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-sky-500/45"
             >
               {/* Colored Top Strip */}
               <div className={`h-1.5 w-full bg-gradient-to-r ${accent}`} />
@@ -192,63 +195,75 @@ export const ExamList: React.FC<ExamListProps> = ({
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF4FF] px-2.5 py-1 text-xs font-semibold text-[#1D4ED8]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF4FF] px-2.5 py-1 text-xs font-semibold text-[#1D4ED8] dark:bg-sky-950/60 dark:text-sky-300">
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
                       <BilingualText inline vi={exam.semester} en={metaEn?.semester} />
                     </span>
-                    <span className="font-mono-num rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-semibold text-[#4B5568]">
+                    <span className="font-mono-num rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-semibold text-[#4B5568] dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
                       {lang === 'en' ? 'Code' : 'Mã đề'} {exam.examCode}
                     </span>
                   </div>
 
-                  <h2 className="font-editorial mt-3.5 text-2xl leading-snug font-bold text-[#131B2E]">
+                  <h2 className="font-editorial mt-3.5 text-2xl leading-snug font-bold text-[#131B2E] dark:text-slate-100">
                     <BilingualText vi={exam.title} en={metaEn?.title} />
                   </h2>
-                  <p className="mt-1 text-xs font-medium text-[#4B5568]">
+                  <p className="mt-1 text-xs font-medium text-[#4B5568] dark:text-slate-400">
                     {lang === 'en' ? 'Source: ' : 'Nguồn: '}
                     <BilingualText inline vi={exam.source} en={metaEn?.source} />
                   </p>
 
-                  <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#4B5568]">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 ring-1 ring-[#E6E1D8]">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
-                      <span className="font-mono-num font-semibold text-[#131B2E]">
+                  <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#4B5568] dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 ring-1 ring-[#E6E1D8] dark:bg-slate-800/70 dark:ring-slate-700/80">
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-sky-400"
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono-num font-semibold text-[#131B2E] dark:text-white">
                         {exam.totalQuestions}
                       </span>{' '}
                       {lang === 'en' ? 'questions' : 'câu'} · {exam.choiceCount}{' '}
                       {lang === 'en' ? 'choices' : 'lựa chọn'} (A–
                       {exam.choiceCount === 5 ? 'E' : 'D'})
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 ring-1 ring-[#E6E1D8]">
-                      <Clock className="h-3.5 w-3.5 text-[#4F46E5]" aria-hidden="true" />
-                      <span className="font-mono-num font-semibold text-[#131B2E]">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 ring-1 ring-[#E6E1D8] dark:bg-slate-800/70 dark:ring-slate-700/80">
+                      <Clock
+                        className="h-3.5 w-3.5 text-[#4F46E5] dark:text-indigo-400"
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono-num font-semibold text-[#131B2E] dark:text-white">
                         {exam.durationMinutes}
                       </span>{' '}
                       {lang === 'en' ? 'min' : 'phút'}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 ring-1 ring-[#E6E1D8]">
-                      <Calendar className="h-3.5 w-3.5 text-[#4B5568]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 ring-1 ring-[#E6E1D8] dark:bg-slate-800/70 dark:ring-slate-700/80">
+                      <Calendar
+                        className="h-3.5 w-3.5 text-[#4B5568] dark:text-slate-400"
+                        aria-hidden="true"
+                      />
                       {exam.examDate}
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-6 space-y-3.5 border-t border-[#E6E1D8] pt-4">
+                <div className="mt-6 space-y-3.5 border-t border-[#E6E1D8] pt-4 dark:border-slate-800">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     {hasAttempt && record ? (
                       <div className="flex items-center gap-2">
-                        <Award className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+                        <Award
+                          className="h-4 w-4 text-[#047857] dark:text-emerald-400"
+                          aria-hidden="true"
+                        />
                         <div>
-                          <span className="text-[#4B5568]">
+                          <span className="text-[#4B5568] dark:text-slate-400">
                             {lang === 'en' ? 'Best: ' : 'Cao nhất: '}
                           </span>
-                          <span className="font-mono-num font-bold text-[#047857]">
+                          <span className="font-mono-num font-bold text-[#047857] dark:text-emerald-400">
                             {record.bestScore.toFixed(2)}
                           </span>
-                          <span className="text-[#4B5568]">
+                          <span className="text-[#4B5568] dark:text-slate-400">
                             {' '}
                             ({lang === 'en' ? 'Latest: ' : 'Gần nhất: '}
-                            <span className="font-mono-num font-medium text-[#131B2E]">
+                            <span className="font-mono-num font-medium text-[#131B2E] dark:text-slate-200">
                               {record.lastScore.toFixed(2)}
                             </span>
                             )
@@ -256,13 +271,13 @@ export const ExamList: React.FC<ExamListProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <span className="font-medium text-[#4B5568]">
+                      <span className="font-medium text-[#4B5568] dark:text-slate-400">
                         {lang === 'en' ? 'Not timed-tested yet' : 'Chưa thi thử đề này'}
                       </span>
                     )}
 
                     {practiceDone > 0 && (
-                      <span className="font-mono-num rounded-md bg-[#EFF4FF] px-2 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+                      <span className="font-mono-num rounded-md bg-[#EFF4FF] px-2 py-0.5 text-[11px] font-semibold text-[#1D4ED8] dark:bg-sky-950/60 dark:text-sky-300">
                         {lang === 'en' ? 'Practiced' : 'Luyện tập'}: {practiceDone}/
                         {exam.totalQuestions}
                       </span>
@@ -270,7 +285,7 @@ export const ExamList: React.FC<ExamListProps> = ({
                   </div>
 
                   {practiceDone > 0 && (
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3EFE8]">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3EFE8] dark:bg-slate-800">
                       <div
                         className={`h-full rounded-full bg-gradient-to-r ${accent}`}
                         style={{ width: `${practicePct}%` }}
@@ -282,7 +297,7 @@ export const ExamList: React.FC<ExamListProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartPractice(exam.id)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1D4ED8]/30 bg-[#EFF4FF] px-3.5 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#DBEAFE]"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1D4ED8]/30 bg-[#EFF4FF] px-3.5 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#DBEAFE] dark:border-sky-500/35 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/60"
                     >
                       <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
                       <span>{lang === 'en' ? 'Practice' : 'Luyện tập'}</span>

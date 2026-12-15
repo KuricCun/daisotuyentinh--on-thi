@@ -14,16 +14,19 @@ import {
   EXAM_PRACTICE_KEY,
   LANGUAGE_MODE_KEY,
   THEORY_QUIZ_KEY,
+  THEME_MODE_KEY,
   WRONG_BANK_KEY,
   loadComputationAnswers,
   loadExamPractice,
   loadLanguageMode,
+  loadThemeMode,
   loadTheoryQuizAnswers,
   loadWrongBank,
   removeFromWrongBank,
   saveComputationAnswers,
   saveExamPractice,
   saveLanguageMode,
+  saveThemeMode,
   saveTheoryQuizAnswers,
   syncWrongBankFromGrading,
   upsertWrongBankEntry,
@@ -339,5 +342,21 @@ describe('Wrong Bank Storage Synchronization', () => {
     expect(updated).toHaveLength(1);
     expect(updated[0].reason).toBe('wrong');
     expect(updated[0].lastSelected).toBe('A');
+  });
+
+  it('persists light and dark theme mode in localStorage', () => {
+    expect(loadThemeMode()).toBe('light');
+
+    saveThemeMode('dark');
+    expect(window.localStorage.getItem(THEME_MODE_KEY)).toBe('dark');
+    expect(loadThemeMode()).toBe('dark');
+
+    saveThemeMode('light');
+    expect(window.localStorage.getItem(THEME_MODE_KEY)).toBe('light');
+    expect(loadThemeMode()).toBe('light');
+
+    // Ignores invalid stored values and falls back cleanly
+    window.localStorage.setItem(THEME_MODE_KEY, 'sepia');
+    expect(loadThemeMode()).toBe('light');
   });
 });

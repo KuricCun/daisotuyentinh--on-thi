@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { EXAMS, getExamById } from './data/exams';
 import { LanguageProvider } from './lib/i18n';
+import { ThemeProvider } from './lib/theme';
 import { gradeExam } from './lib/scoring';
 import {
   loadExamBests,
@@ -122,7 +123,7 @@ function AppContent() {
       : undefined;
 
   return (
-    <div className="bg-math-canvas min-h-screen text-[#131B2E]">
+    <div className="bg-math-canvas min-h-screen text-[#131B2E] transition-colors duration-200 dark:text-slate-100">
       <Navbar
         activeTab={activeTab}
         wrongCount={wrongBank.length}
@@ -197,9 +198,11 @@ function AppContent() {
 
 export function App() {
   return (
-    <LanguageProvider>
-      <AppContent />
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AppContent />
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
 

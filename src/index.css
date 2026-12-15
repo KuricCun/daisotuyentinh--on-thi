@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --bg-canvas: #faf8f5;
   --bg-surface: #ffffff;
@@ -17,6 +19,24 @@
   --status-wrong-bg: #fff1f2;
   --status-blank: #b45309;
   --status-blank-bg: #fffbeb;
+}
+
+html.dark {
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-context: #162033;
+  --border-warm: #243044;
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #94a3b8;
+  --accent-cobalt: #60a5fa;
+  --accent-cobalt-hover: #3b82f6;
+  --accent-cobalt-soft: #172554;
+  --status-correct: #34d399;
+  --status-correct-bg: #064e3b;
+  --status-wrong: #fb7185;
+  --status-wrong-bg: #4c0519;
+  --status-blank: #fbbf24;
+  --status-blank-bg: #451a03;
 }
 
 @layer base {
@@ -71,6 +91,7 @@
 
 .katex {
   font-size: 1.03em;
+  color: inherit;
 }
 
 .math-inline-wrap .katex-html {
@@ -92,10 +113,40 @@
     24px 24px;
 }
 
-.hero-mesh {
+html.dark .bg-math-canvas {
+  background-color: #0b1120;
   background-image:
-    radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.25), transparent 45%),
-    radial-gradient(circle at 12% 90%, rgba(129, 140, 248, 0.28), transparent 42%);
+    radial-gradient(at 12% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 48%),
+    radial-gradient(at 88% 4%, rgba(139, 92, 246, 0.11) 0px, transparent 46%),
+    radial-gradient(at 50% 100%, rgba(37, 99, 235, 0.08) 0px, transparent 52%),
+    radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    24px 24px;
+}
+
+/* Use ::before overlay so Tailwind gradient utilities on .hero-mesh are preserved */
+.hero-mesh {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-mesh::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.28), transparent 46%),
+    radial-gradient(circle at 12% 90%, rgba(129, 140, 248, 0.30), transparent 44%);
+}
+
+.hero-mesh > * {
+  position: relative;
+  z-index: 1;
 }
 
 .card-lift {

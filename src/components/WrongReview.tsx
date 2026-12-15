@@ -60,19 +60,19 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
   if (!activeItem) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <div className="overflow-hidden rounded-3xl border border-[#E6E1D8] bg-white shadow-sm">
+        <div className="overflow-hidden rounded-3xl border border-[#E6E1D8] bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
           <div className="h-1.5 w-full bg-gradient-to-r from-[#047857] via-[#10B981] to-[#0EA5E9]" />
           <div className="p-8 text-center sm:p-10">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] text-[#047857] shadow-xs ring-1 ring-[#047857]/15">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] text-[#047857] shadow-xs ring-1 ring-[#047857]/15 dark:from-emerald-950/80 dark:to-emerald-900/60 dark:text-emerald-300 dark:ring-emerald-500/30">
               <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
             </div>
-            <h1 className="font-editorial mt-4 text-3xl font-bold text-[#131B2E]">
+            <h1 className="font-editorial mt-4 text-3xl font-bold text-[#131B2E] dark:text-slate-100">
               <BilingualText
                 vi="Chưa có câu sai hoặc bỏ trống cần ôn"
                 en="No missed or blank questions to review"
               />
             </h1>
-            <p className="mx-auto mt-2 max-w-md text-sm text-[#4B5568]">
+            <p className="mx-auto mt-2 max-w-md text-sm text-[#4B5568] dark:text-slate-400">
               {lang === 'en' ? (
                 <>
                   Whenever you miss a question in <strong>Exams</strong> or leave items blank on
@@ -99,7 +99,7 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
               <button
                 type="button"
                 onClick={onGoToTheory}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-4 py-2.5 text-sm font-semibold text-[#131B2E] transition-colors hover:bg-[#F3EFE8]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-4 py-2.5 text-sm font-semibold text-[#131B2E] transition-colors hover:bg-[#F3EFE8] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 {lang === 'en' ? 'Review Theory' : 'Ôn Lý thuyết'}
@@ -148,17 +148,19 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <div className="hero-mesh relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#881337] via-[#BE123C] to-[#E11D48] p-6 text-white shadow-lg">
+      <div className="hero-mesh relative mb-6 overflow-hidden rounded-3xl bg-[#9F1239] bg-gradient-to-br from-[#881337] via-[#BE123C] to-[#E11D48] p-6 text-white shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-editorial text-3xl font-bold text-white">
               <BilingualText
+                variant="hero"
                 vi="Luyện lại câu sai & bỏ trống"
                 en="Review Missed & Blank Questions"
               />
             </h1>
             <p className="mt-1 text-sm text-rose-100">
               <BilingualText
+                variant="hero"
                 vi="Trả lời đúng để đánh dấu đã nắm vững và tự động xóa câu khỏi danh sách."
                 en="Answer correctly to mark as mastered and remove it from your review queue."
               />
@@ -173,35 +175,35 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
       </div>
 
       {group && (
-        <div className="mb-4 rounded-2xl border border-[#E6E1D8] border-l-4 border-l-[#1D4ED8] bg-[#F3EFE8] p-5">
-          <div className="mb-1.5 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+        <div className="mb-4 rounded-2xl border border-[#E6E1D8] border-l-4 border-l-[#1D4ED8] bg-[#F3EFE8] p-5 dark:border-slate-800 dark:border-l-sky-500 dark:bg-slate-900">
+          <div className="mb-1.5 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-sky-400">
             {lang === 'en' ? 'Original Context' : 'Ngữ cảnh gốc'} ·{' '}
             <BilingualText inline vi={group.label} en={groupEn?.label} />
           </div>
           <BilingualMathText
             vi={group.sharedStem}
             en={groupEn?.sharedStem}
-            className="text-sm text-[#131B2E]"
+            className="text-sm text-[#131B2E] dark:text-slate-100"
           />
         </div>
       )}
 
-      <article className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-7">
+      <article className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900/90">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg bg-[#F3EFE8] px-2.5 py-1 text-xs font-semibold text-[#131B2E]">
+            <span className="rounded-lg bg-[#F3EFE8] px-2.5 py-1 text-xs font-semibold text-[#131B2E] dark:bg-slate-800 dark:text-slate-200">
               <BilingualText inline vi={exam.semester} en={metaEn?.semester} /> ·{' '}
               {lang === 'en' ? 'Code' : 'Mã đề'} {exam.examCode}
             </span>
-            <span className="font-mono-num rounded-lg bg-[#EFF4FF] px-2.5 py-1 text-xs font-bold text-[#1D4ED8]">
+            <span className="font-mono-num rounded-lg bg-[#EFF4FF] px-2.5 py-1 text-xs font-bold text-[#1D4ED8] dark:bg-sky-950/60 dark:text-sky-300">
               {lang === 'en' ? `Question ${question.number}` : `Câu ${question.number}`}
             </span>
           </div>
           <span
             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
               entry.reason === 'wrong'
-                ? 'bg-[#FFF1F2] text-[#BE123C]'
-                : 'bg-[#FFFBEB] text-[#B45309]'
+                ? 'bg-[#FFF1F2] text-[#BE123C] dark:bg-rose-950/60 dark:text-rose-300'
+                : 'bg-[#FFFBEB] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300'
             }`}
           >
             {entry.reason === 'wrong'
@@ -217,7 +219,7 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
         <BilingualMathText
           vi={question.prompt}
           en={qEn?.prompt}
-          className="mb-5 text-base font-medium text-[#131B2E]"
+          className="mb-5 text-base font-medium text-[#131B2E] dark:text-slate-100"
         />
 
         <div className="space-y-2.5">
@@ -226,18 +228,22 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
             const isChoiceCorrect = choice.key === question.correctKey;
 
             let cardStyle =
-              'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white';
-            let keyStyle = 'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8]';
+              'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white dark:border-slate-700/80 dark:bg-slate-950/50 dark:text-slate-100 dark:hover:border-sky-500/60 dark:hover:bg-slate-800/80';
+            let keyStyle =
+              'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8] dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700';
 
             if (hasAnswered) {
               if (isChoiceCorrect) {
-                cardStyle = 'border-[#047857] bg-[#ECFDF5] text-[#131B2E]';
-                keyStyle = 'bg-[#047857] text-white';
+                cardStyle =
+                  'border-[#047857] bg-[#ECFDF5] text-[#131B2E] dark:border-emerald-500/60 dark:bg-emerald-950/45 dark:text-slate-100';
+                keyStyle = 'bg-[#047857] text-white dark:bg-emerald-600';
               } else if (isChoiceSelected) {
-                cardStyle = 'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E]';
-                keyStyle = 'bg-[#BE123C] text-white';
+                cardStyle =
+                  'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] dark:border-rose-500/60 dark:bg-rose-950/45 dark:text-slate-100';
+                keyStyle = 'bg-[#BE123C] text-white dark:bg-rose-600';
               } else {
-                cardStyle = 'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568]';
+                cardStyle =
+                  'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568] dark:border-slate-800 dark:bg-slate-950/30 dark:text-slate-500';
               }
             }
 
@@ -273,8 +279,8 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
             <div
               className={`flex items-start gap-2.5 rounded-xl border p-4 text-sm font-semibold ${
                 isCorrect
-                  ? 'border-[#047857]/30 bg-[#ECFDF5] text-[#047857]'
-                  : 'border-[#BE123C]/30 bg-[#FFF1F2] text-[#BE123C]'
+                  ? 'border-[#047857]/30 bg-[#ECFDF5] text-[#047857] dark:border-emerald-500/40 dark:bg-emerald-950/45 dark:text-emerald-300'
+                  : 'border-[#BE123C]/30 bg-[#FFF1F2] text-[#BE123C] dark:border-rose-500/40 dark:bg-rose-950/45 dark:text-rose-300'
               }`}
             >
               {isCorrect ? (
@@ -298,14 +304,14 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4">
-              <div className="mb-1.5 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+            <div className="rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4 dark:border-slate-800 dark:bg-slate-950/60">
+              <div className="mb-1.5 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-sky-400">
                 {lang === 'en' ? 'Worked Solution' : 'Lời giải chi tiết'}
               </div>
               <BilingualMathText
                 vi={question.explanation}
                 en={qEn?.explanation}
-                className="text-sm text-[#131B2E]"
+                className="text-sm text-[#131B2E] dark:text-slate-100"
               />
             </div>
 
@@ -314,7 +320,7 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
                 <button
                   type="button"
                   onClick={handleRetrySame}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-4 py-2.5 text-sm font-semibold text-[#131B2E] hover:bg-[#FAF8F5]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-4 py-2.5 text-sm font-semibold text-[#131B2E] hover:bg-[#FAF8F5] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   {lang === 'en' ? 'Retry this question' : 'Thử lại câu này'}
@@ -323,7 +329,7 @@ export const WrongReview: React.FC<WrongReviewProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#4338CA] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95"
               >
                 <span>
                   {wrongBank.length === 0

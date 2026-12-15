@@ -196,18 +196,18 @@ export const ComputationLab: React.FC = () => {
     if (diff === 'basic') {
       return {
         label: lang === 'en' ? 'Basic' : 'Cơ bản',
-        cls: 'bg-[#ECFDF5] text-[#047857]',
+        cls: 'bg-[#ECFDF5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300',
       };
     }
     if (diff === 'medium') {
       return {
         label: lang === 'en' ? 'Medium' : 'Trung bình',
-        cls: 'bg-[#EFF4FF] text-[#1D4ED8]',
+        cls: 'bg-[#EFF4FF] text-[#1D4ED8] dark:bg-sky-950/60 dark:text-sky-300',
       };
     }
     return {
       label: lang === 'en' ? 'Advanced' : 'Vận dụng',
-      cls: 'bg-[#FFFBEB] text-[#B45309]',
+      cls: 'bg-[#FFFBEB] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300',
     };
   };
 
@@ -219,25 +219,28 @@ export const ComputationLab: React.FC = () => {
   return (
     <section className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">
       {/* Showcase Hero Banner */}
-      <div className="hero-mesh relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0C4A6E] via-[#1E3A8A] to-[#4F46E5] p-6 text-white shadow-lg sm:p-8">
+      <div className="hero-mesh relative mb-7 overflow-hidden rounded-3xl bg-[#1E3A8A] bg-gradient-to-br from-[#0C4A6E] via-[#1E3A8A] to-[#4F46E5] p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-sky-100 ring-1 ring-white/20 backdrop-blur-xs">
               <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
               <BilingualText
                 inline
+                variant="hero"
                 vi={`Kho ${globalStats.total} bài tập Chủ đề 2–10 · Có gợi ý & lời giải`}
                 en={`${globalStats.total} Exercises (Topics 2–10) · Hints & Solutions`}
               />
             </span>
             <h1 className="font-editorial mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">
               <BilingualText
+                variant="hero"
                 vi="Ôn tập bài tập tính toán từng chương"
                 en="Chapter-by-Chapter Computation Practice"
               />
             </h1>
             <p className="mt-2 text-sm text-sky-100 sm:text-base">
               <BilingualText
+                variant="hero"
                 vi="Lọc theo chủ đề con, trạng thái câu hỏi và tra cứu gợi ý phương pháp trước khi giải chi tiết."
                 en="Filter by sub-topic or mastery status, toggle method hints, and verify step-by-step solutions."
               />
@@ -281,8 +284,8 @@ export const ComputationLab: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start">
         {/* Chapter Selector */}
-        <aside className="rounded-2xl border border-[#E6E1D8] bg-white p-3 shadow-xs lg:sticky lg:top-24">
-          <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase">
+        <aside className="rounded-2xl border border-[#E6E1D8] bg-white p-3 shadow-xs lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900/90">
+          <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
             {lang === 'en' ? '6 Chapters' : '6 Chuyên đề bài tập'}
           </div>
           <div className="space-y-1.5">
@@ -308,7 +311,7 @@ export const ComputationLab: React.FC = () => {
                   className={`w-full rounded-xl px-3 py-2.5 text-left transition-all ${
                     isSelected
                       ? `${theme.activeBg} ${theme.activeText} ${theme.activeRing}`
-                      : 'text-[#131B2E] hover:bg-[#FAF8F5]'
+                      : 'text-[#131B2E] hover:bg-[#FAF8F5] dark:text-slate-200 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -317,7 +320,7 @@ export const ComputationLab: React.FC = () => {
                     </span>
                     <span className="font-mono-num text-[11px] font-semibold">
                       {answered > 0 ? (
-                        <span className="text-[#047857]">
+                        <span className="text-[#047857] dark:text-emerald-400">
                           {correct}/{chapter.exercises.length}{' '}
                           {lang === 'en' ? 'ok' : 'đúng'}
                         </span>
@@ -335,7 +338,7 @@ export const ComputationLab: React.FC = () => {
                       enClassName="mt-0.5 text-xs"
                     />
                   </div>
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/5">
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/5 dark:bg-slate-800">
                     <div
                       className={`h-full rounded-full bg-gradient-to-r ${theme.barGradient}`}
                       style={{ width: `${pct}%` }}
@@ -350,7 +353,7 @@ export const ComputationLab: React.FC = () => {
         {/* Active Chapter Exercises */}
         <div className="min-w-0 space-y-4">
           {/* Chapter Header + Progress */}
-          <div className="overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs">
+          <div className="overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
             <div className={`h-1.5 w-full bg-gradient-to-r ${activeTheme.stripGradient}`} />
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -364,13 +367,13 @@ export const ComputationLab: React.FC = () => {
                       {lang === 'en' ? 'exercises' : 'bài tập'}
                     </span>
                   </span>
-                  <h2 className="font-editorial mt-2 text-2xl font-bold text-[#131B2E] sm:text-3xl">
+                  <h2 className="font-editorial mt-2 text-2xl font-bold text-[#131B2E] sm:text-3xl dark:text-slate-100">
                     <BilingualText
                       vi={activeChapter.title}
                       en={activeChapter.titleEn}
                     />
                   </h2>
-                  <p className="mt-1 text-sm text-[#4B5568]">
+                  <p className="mt-1 text-sm text-[#4B5568] dark:text-slate-400">
                     <BilingualText
                       vi={activeChapter.subtitle}
                       en={activeChapter.subtitleEn}
@@ -382,7 +385,7 @@ export const ComputationLab: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleResetChapter}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#131B2E] hover:bg-[#F3EFE8]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#131B2E] hover:bg-[#F3EFE8] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     {lang === 'en' ? 'Reset Chapter' : 'Làm lại chương'}
@@ -390,21 +393,21 @@ export const ComputationLab: React.FC = () => {
                 )}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-4 py-2.5 text-xs sm:text-sm">
-                <div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-4 py-2.5 text-xs sm:text-sm dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="text-[#131B2E] dark:text-slate-200">
                   {lang === 'en' ? 'Chapter progress: ' : 'Đã làm: '}
                   <span className={`font-mono-num font-bold ${activeTheme.badgeText}`}>
                     {chapterStats.answered}/{chapterStats.total}
                   </span>{' '}
                   · {lang === 'en' ? 'Correct: ' : 'Đúng: '}
-                  <span className="font-mono-num font-bold text-[#047857]">
+                  <span className="font-mono-num font-bold text-[#047857] dark:text-emerald-400">
                     {chapterStats.correct}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowJumpMap((v) => !v)}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#4B5568] hover:text-[#131B2E]"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#4B5568] hover:text-[#131B2E] dark:text-slate-300 dark:hover:text-white"
                 >
                   <Grid2x2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {showJumpMap
@@ -426,7 +429,7 @@ export const ComputationLab: React.FC = () => {
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                       selectedSubTopic === 'all'
                         ? activeTheme.pillActive
-                        : 'bg-[#F3EFE8] text-[#4B5568] hover:text-[#131B2E]'
+                        : 'bg-[#F3EFE8] text-[#4B5568] hover:text-[#131B2E] dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     {lang === 'en' ? 'All topics' : 'Tất cả'} ({activeChapter.exercises.length})
@@ -441,7 +444,7 @@ export const ComputationLab: React.FC = () => {
                         className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                           isSub
                             ? activeTheme.pillActive
-                            : 'bg-[#F3EFE8] text-[#4B5568] hover:text-[#131B2E]'
+                            : 'bg-[#F3EFE8] text-[#4B5568] hover:text-[#131B2E] dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white'
                         }`}
                       >
                         {lang === 'en' ? sub.labelEn : sub.label} ({sub.count})
@@ -452,7 +455,7 @@ export const ComputationLab: React.FC = () => {
               )}
 
               {/* Status Filter Pills */}
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#E6E1D8] pt-3">
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#E6E1D8] pt-3 dark:border-slate-800">
                 {(
                   [
                     {
@@ -485,8 +488,8 @@ export const ComputationLab: React.FC = () => {
                       onClick={() => handleSelectStatus(st.id)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                         isSt
-                          ? 'bg-[#131B2E] text-white'
-                          : 'border border-[#E6E1D8] bg-white text-[#4B5568] hover:bg-[#FAF8F5] hover:text-[#131B2E]'
+                          ? 'bg-[#131B2E] text-white dark:bg-sky-500 dark:text-slate-950'
+                          : 'border border-[#E6E1D8] bg-white text-[#4B5568] hover:bg-[#FAF8F5] hover:text-[#131B2E] dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                       }`}
                     >
                       {lang === 'en' ? st.en : st.vi}
@@ -497,8 +500,8 @@ export const ComputationLab: React.FC = () => {
 
               {/* Compact Question Jump Map */}
               {showJumpMap && filteredExercises.length > 0 && (
-                <div className="mt-3.5 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-3">
-                  <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-[#4B5568]">
+                <div className="mt-3.5 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                  <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-[#4B5568] dark:text-slate-400">
                     <span>
                       {lang === 'en'
                         ? 'Quick Jump Map (click to open)'
@@ -513,11 +516,13 @@ export const ComputationLab: React.FC = () => {
                       const picked = answers[ex.id];
                       const onThisPage = Math.floor(idx / PAGE_SIZE) + 1 === safePage;
                       let tileCls =
-                        'border-[#E6E1D8] bg-white text-[#4B5568] hover:border-[#1D4ED8]/50';
+                        'border-[#E6E1D8] bg-white text-[#4B5568] hover:border-[#1D4ED8]/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-sky-500/60';
                       if (picked === ex.correctKey) {
-                        tileCls = 'border-[#047857]/40 bg-[#ECFDF5] text-[#047857]';
+                        tileCls =
+                          'border-[#047857]/40 bg-[#ECFDF5] text-[#047857] dark:border-emerald-500/50 dark:bg-emerald-950/60 dark:text-emerald-300';
                       } else if (picked) {
-                        tileCls = 'border-[#BE123C]/40 bg-[#FFF1F2] text-[#BE123C]';
+                        tileCls =
+                          'border-[#BE123C]/40 bg-[#FFF1F2] text-[#BE123C] dark:border-rose-500/50 dark:bg-rose-950/60 dark:text-rose-300';
                       }
                       return (
                         <button
@@ -525,7 +530,7 @@ export const ComputationLab: React.FC = () => {
                           type="button"
                           onClick={() => handleJumpToExercise(idx, ex.id)}
                           className={`font-mono-num h-7 min-w-[1.9rem] rounded-md border px-1.5 text-[11px] font-bold transition-all ${tileCls} ${
-                            onThisPage ? 'ring-2 ring-[#1D4ED8]/45' : ''
+                            onThisPage ? 'ring-2 ring-[#1D4ED8]/45 dark:ring-sky-400/60' : ''
                           }`}
                         >
                           {idx + 1}
@@ -540,8 +545,8 @@ export const ComputationLab: React.FC = () => {
 
           {/* Empty state when filter has 0 results */}
           {pageExercises.length === 0 ? (
-            <div className="rounded-2xl border border-[#E6E1D8] bg-white p-8 text-center shadow-xs">
-              <p className="text-sm font-medium text-[#4B5568]">
+            <div className="rounded-2xl border border-[#E6E1D8] bg-white p-8 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900/90">
+              <p className="text-sm font-medium text-[#4B5568] dark:text-slate-400">
                 {lang === 'en'
                   ? 'No exercises match the selected filter.'
                   : 'Không có bài tập nào khớp bộ lọc hiện tại.'}
@@ -569,7 +574,7 @@ export const ComputationLab: React.FC = () => {
                   <article
                     key={ex.id}
                     id={`ex-${ex.id}`}
-                    className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6"
+                    className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900/90"
                   >
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -579,14 +584,17 @@ export const ComputationLab: React.FC = () => {
                           {lang === 'en' ? `Ex ${displayIndex}` : `Bài ${displayIndex}`}
                         </span>
                         {ex.subTopicLabel && (
-                          <span className="rounded-full bg-[#F3EFE8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5568]">
+                          <span className="rounded-full bg-[#F3EFE8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5568] dark:bg-slate-800 dark:text-slate-300">
                             {lang === 'en'
                               ? (ex.subTopicLabelEn ?? ex.subTopicLabel)
                               : ex.subTopicLabel}
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-semibold text-[#131B2E] ring-1 ring-[#E6E1D8]">
-                          <Compass className="h-3 w-3 text-[#1D4ED8]" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-semibold text-[#131B2E] ring-1 ring-[#E6E1D8] dark:bg-slate-800/80 dark:text-slate-200 dark:ring-slate-700">
+                          <Compass
+                            className="h-3 w-3 text-[#1D4ED8] dark:text-sky-400"
+                            aria-hidden="true"
+                          />
                           <BilingualText
                             inline
                             vi={ex.methodTag}
@@ -603,7 +611,9 @@ export const ComputationLab: React.FC = () => {
                       {isAnswered && (
                         <span
                           className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                            isRight ? 'text-[#047857]' : 'text-[#BE123C]'
+                            isRight
+                              ? 'text-[#047857] dark:text-emerald-400'
+                              : 'text-[#BE123C] dark:text-rose-400'
                           }`}
                         >
                           {isRight ? (
@@ -626,7 +636,7 @@ export const ComputationLab: React.FC = () => {
                     <BilingualMathText
                       vi={ex.prompt}
                       en={ex.promptEn}
-                      className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base"
+                      className="mb-4 text-sm font-medium text-[#131B2E] sm:text-base dark:text-slate-100"
                     />
 
                     {ex.circuitId && <CircuitDiagram circuitId={ex.circuitId} />}
@@ -641,7 +651,7 @@ export const ComputationLab: React.FC = () => {
                             [ex.id]: !prev[ex.id],
                           }))
                         }
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#B45309]/30 bg-[#FFFBEB] px-3 py-1.5 text-xs font-semibold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#B45309]/30 bg-[#FFFBEB] px-3 py-1.5 text-xs font-semibold text-[#B45309] transition-colors hover:bg-[#FEF3C7] dark:border-amber-500/35 dark:bg-amber-950/45 dark:text-amber-300 dark:hover:bg-amber-950/70"
                       >
                         <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                         {isHintShown
@@ -654,7 +664,7 @@ export const ComputationLab: React.FC = () => {
                       </button>
 
                       {isHintShown && (
-                        <div className="mt-2 rounded-xl border border-[#B45309]/25 bg-[#FFFBEB]/70 p-3 text-xs sm:text-sm">
+                        <div className="mt-2 rounded-xl border border-[#B45309]/25 bg-[#FFFBEB]/70 p-3 text-xs sm:text-sm dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-100">
                           <BilingualMathText vi={ex.hint} en={ex.hintEn} />
                         </div>
                       )}
@@ -667,18 +677,22 @@ export const ComputationLab: React.FC = () => {
                         const isThisCorrect = choice.key === ex.correctKey;
 
                         let boxCls =
-                          'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white';
-                        let keyCls = 'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8]';
+                          'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white dark:border-slate-700/80 dark:bg-slate-950/50 dark:text-slate-100 dark:hover:border-sky-500/60 dark:hover:bg-slate-800/80';
+                        let keyCls =
+                          'bg-white text-[#4B5568] ring-1 ring-[#E6E1D8] dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700';
 
                         if (isAnswered) {
                           if (isThisCorrect) {
-                            boxCls = 'border-[#047857] bg-[#ECFDF5] text-[#131B2E]';
-                            keyCls = 'bg-[#047857] text-white';
+                            boxCls =
+                              'border-[#047857] bg-[#ECFDF5] text-[#131B2E] dark:border-emerald-500/60 dark:bg-emerald-950/45 dark:text-slate-100';
+                            keyCls = 'bg-[#047857] text-white dark:bg-emerald-600';
                           } else if (isThisSelected) {
-                            boxCls = 'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E]';
-                            keyCls = 'bg-[#BE123C] text-white';
+                            boxCls =
+                              'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] dark:border-rose-500/60 dark:bg-rose-950/45 dark:text-slate-100';
+                            keyCls = 'bg-[#BE123C] text-white dark:bg-rose-600';
                           } else {
-                            boxCls = 'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568]';
+                            boxCls =
+                              'border-[#E6E1D8] bg-[#FAF8F5]/40 text-[#4B5568] dark:border-slate-800 dark:bg-slate-950/30 dark:text-slate-500';
                           }
                         }
 
@@ -710,8 +724,8 @@ export const ComputationLab: React.FC = () => {
                     </div>
 
                     {isAnswered && (
-                      <div className="mt-4 rounded-xl border border-[#1D4ED8]/20 bg-[#EFF4FF]/60 p-4">
-                        <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
+                      <div className="mt-4 rounded-xl border border-[#1D4ED8]/20 bg-[#EFF4FF]/60 p-4 dark:border-sky-500/25 dark:bg-sky-950/35">
+                        <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-sky-400">
                           {lang === 'en'
                             ? 'Step-by-Step Solution'
                             : 'Hướng dẫn giải chi tiết'}
@@ -719,7 +733,7 @@ export const ComputationLab: React.FC = () => {
                         <BilingualMathText
                           vi={ex.solution}
                           en={ex.solutionEn}
-                          className="text-xs sm:text-sm"
+                          className="text-xs sm:text-sm dark:text-slate-200"
                         />
                       </div>
                     )}
@@ -731,7 +745,7 @@ export const ComputationLab: React.FC = () => {
               {totalPages > 1 && (
                 <nav
                   aria-label={lang === 'en' ? 'Exercise pagination' : 'Phân trang bài tập'}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6E1D8] bg-white px-4 py-3 shadow-xs"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6E1D8] bg-white px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900/90"
                 >
                   <button
                     type="button"
@@ -740,7 +754,7 @@ export const ComputationLab: React.FC = () => {
                       setPage((p) => Math.max(1, p - 1));
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#131B2E] disabled:cursor-not-allowed disabled:opacity-45 hover:enabled:bg-[#F3EFE8]"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#131B2E] disabled:cursor-not-allowed disabled:opacity-45 hover:enabled:bg-[#F3EFE8] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:enabled:bg-slate-700"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     {lang === 'en' ? 'Prev' : 'Trước'}
@@ -760,7 +774,7 @@ export const ComputationLab: React.FC = () => {
                           className={`font-mono-num h-8 min-w-[2rem] rounded-lg px-2 text-xs font-bold transition-colors ${
                             active
                               ? activeTheme.pillActive
-                              : 'text-[#4B5568] hover:bg-[#F3EFE8] hover:text-[#131B2E]'
+                              : 'text-[#4B5568] hover:bg-[#F3EFE8] hover:text-[#131B2E] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                           }`}
                         >
                           {pg}
@@ -776,7 +790,7 @@ export const ComputationLab: React.FC = () => {
                       setPage((p) => Math.min(totalPages, p + 1));
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#131B2E] disabled:cursor-not-allowed disabled:opacity-45 hover:enabled:bg-[#F3EFE8]"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#131B2E] disabled:cursor-not-allowed disabled:opacity-45 hover:enabled:bg-[#F3EFE8] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:enabled:bg-slate-700"
                   >
                     {lang === 'en' ? 'Next' : 'Sau'}
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
