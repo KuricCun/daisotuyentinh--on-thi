@@ -3,14 +3,21 @@ import {
   AlertTriangle,
   BookMarked,
   CheckCircle2,
+  Flame,
   FunctionSquare,
   Lightbulb,
   ListChecks,
   RotateCcw,
+  ShieldCheck,
   XCircle,
 } from 'lucide-react';
 import { THEORY_CHAPTERS } from '../data/theory';
 import { getChapterTheme } from '../lib/chapterTheme';
+import {
+  CHAPTER_FREQUENCY,
+  getTheoryCardFrequency,
+  getTheoryQuizFrequency,
+} from '../lib/examFrequency';
 import { BilingualMathText, BilingualText, useLanguage } from '../lib/i18n';
 import {
   loadTheoryQuizAnswers,
@@ -25,30 +32,80 @@ type TheorySubTab = 'cards' | 'quiz';
 
 export const TheoryLab: React.FC = () => {
   const { lang } = useLanguage();
+  const [highFreqOnly, setHighFreqOnly] = useState<boolean>(true);
   const [selectedChapterId, setSelectedChapterId] = useState<TopicId>(
-    THEORY_CHAPTERS[0].id
+    () =>
+      THEORY_CHAPTERS.find((c) => CHAPTER_FREQUENCY[c.id].isHighFreq)?.id ??
+      THEORY_CHAPTERS[0].id
   );
   const [subTab, setSubTab] = useState<TheorySubTab>('cards');
   const [quizAnswers, setQuizAnswers] = useState<Record<string, TheoryQuizChoiceKey>>(
     () => loadTheoryQuizAnswers()
   );
 
+  const visibleChapters = useMemo(
+    () =>
+      highFreqOnly
+        ? THEORY_CHAPTERS.filter((ch) => CHAPTER_FREQUENCY[ch.id].isHighFreq)
+        : THEORY_CHAPTERS,
+    [highFreqOnly]
+  );
+
   const activeChapter = useMemo(
     () =>
-      THEORY_CHAPTERS.find((c) => c.id === selectedChapterId) ??
+      visibleChapters.find((c) => c.id === selectedChapterId) ??
+      visibleChapters[0] ??
       THEORY_CHAPTERS[0],
-    [selectedChapterId]
+    [visibleChapters, selectedChapterId]
   );
 
   const activeTheme = getChapterTheme(activeChapter.id);
+  const activeFreq = CHAPTER_FREQUENCY[activeChapter.id];
+
+  const visibleCards = useMemo(
+    () =>
+      highFreqOnly
+        ? activeChapter.cards.filter(
+            (card) => getTheoryCardFrequency(activeChapter.id, card.id).isHighFreq
+          )
+        : activeChapter.cards,
+    [activeChapter, highFreqOnly]
+  );
+
+  const visibleQuizzes = useMemo(
+    () =>
+      highFreqOnly
+        ? activeChapter.quizzes.filter(
+            (q) => getTheoryQuizFrequency(activeChapter.id, q.id).isHighFreq
+          )
+        : activeChapter.quizzes,
+    [activeChapter, highFreqOnly]
+  );
+
+  const quizTotals = useMemo(() => {
+    let all = 0;
+    let highFreq = 0;
+    for (const ch of THEORY_CHAPTERS) {
+      all += ch.quizzes.length;
+      for (const q of ch.quizzes) {
+        if (getTheoryQuizFrequency(ch.id, q.id).isHighFreq) {
+          highFreq += 1;
+        }
+      }
+    }
+    return { all, highFreq };
+  }, []);
 
   const globalStats = useMemo(() => {
     let total = 0;
     let answered = 0;
     let correct = 0;
-    for (const ch of THEORY_CHAPTERS) {
-      total += ch.quizzes.length;
+    for (const ch of visibleChapters) {
       for (const q of ch.quizzes) {
+        if (highFreqOnly && !getTheoryQuizFrequency(ch.id, q.id).isHighFreq) {
+          continue;
+        }
+        total += 1;
         const picked = quizAnswers[q.id];
         if (picked) {
           answered += 1;
@@ -57,13 +114,13 @@ export const TheoryLab: React.FC = () => {
       }
     }
     return { total, answered, correct };
-  }, [quizAnswers]);
+  }, [visibleChapters, highFreqOnly, quizAnswers]);
 
   const chapterStats = useMemo(() => {
-    const total = activeChapter.quizzes.length;
+    const total = visibleQuizzes.length;
     let answered = 0;
     let correct = 0;
-    for (const q of activeChapter.quizzes) {
+    for (const q of visibleQuizzes) {
       const picked = quizAnswers[q.id];
       if (picked) {
         answered += 1;
@@ -71,7 +128,20 @@ export const TheoryLab: React.FC = () => {
       }
     }
     return { total, answered, correct };
-  }, [activeChapter, quizAnswers]);
+  }, [visibleQuizzes, quizAnswers]);
+
+  const handleToggleHighFreq = () => {
+    setHighFreqOnly((prev) => {
+      const next = !prev;
+      if (next && !CHAPTER_FREQUENCY[selectedChapterId].isHighFreq) {
+        const firstHigh = THEORY_CHAPTERS.find(
+          (ch) => CHAPTER_FREQUENCY[ch.id].isHighFreq
+        );
+        if (firstHigh) setSelectedChapterId(firstHigh.id);
+      }
+      return next;
+    });
+  };
 
   const handleSelectQuizAnswer = (quizId: string, choice: TheoryQuizChoiceKey) => {
     setQuizAnswers((prev) => {
@@ -84,7 +154,7 @@ export const TheoryLab: React.FC = () => {
   const handleResetChapterQuiz = () => {
     setQuizAnswers((prev) => {
       const next = { ...prev };
-      for (const q of activeChapter.quizzes) {
+      for (const q of visibleQuizzes) {
         delete next[q.id];
       }
       saveTheoryQuizAnswers(next);
@@ -127,6 +197,44 @@ export const TheoryLab: React.FC = () => {
                 en="Select any chapter to review core theorems, common pitfalls, and 15 conceptual quiz questions per chapter."
               />
             </p>
+
+            {/* HK261 High-Frequency Filter Toggle */}
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                data-testid="theory-highfreq-toggle"
+                aria-pressed={highFreqOnly}
+                onClick={handleToggleHighFreq}
+                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all active:scale-[0.98] ${
+                  highFreqOnly
+                    ? 'bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 shadow-md shadow-rose-950/30 ring-1 ring-white/40'
+                    : 'bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25'
+                }`}
+              >
+                <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? 'High-Freq Exam Only (>50%)'
+                    : 'Chỉ hiện dạng ra thi (>50%)'}
+                </span>
+                <span
+                  className={`font-mono-num rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                    highFreqOnly
+                      ? 'bg-slate-950/20 text-slate-950'
+                      : 'bg-white/20 text-white'
+                  }`}
+                >
+                  {highFreqOnly
+                    ? `${quizTotals.highFreq}/${quizTotals.all}`
+                    : `${quizTotals.all}`}
+                </span>
+              </button>
+
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-300/30 backdrop-blur-xs">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {lang === 'en' ? 'HK261 Syllabus Aligned' : 'Chuẩn giảm tải HK261'}
+              </span>
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-4 rounded-2xl border border-white/25 bg-slate-950/45 p-4 text-xs shadow-lg backdrop-blur-md lg:w-80">
@@ -182,23 +290,44 @@ export const TheoryLab: React.FC = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start">
         {/* Chapter Selector */}
         <aside className="rounded-2xl border border-[#E6E1D8] bg-white/95 p-3 shadow-xs backdrop-blur-xs lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900/90">
-          <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
-            {lang === 'en' ? '6 Core Chapters' : '6 Chuyên đề trọng tâm'}
+          <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+            <span className="text-xs font-bold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
+              {visibleChapters.length}{' '}
+              {lang === 'en' ? 'Chapters' : 'Chuyên đề'}
+            </span>
+            <span className="rounded-full bg-[#EFF4FF] px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:bg-sky-950/60 dark:text-sky-300">
+              {highFreqOnly
+                ? lang === 'en'
+                  ? '>50% Exam'
+                  : 'Trọng tâm thi'
+                : lang === 'en'
+                  ? 'All'
+                  : 'Tất cả'}
+            </span>
           </div>
           <div className="space-y-1.5">
-            {THEORY_CHAPTERS.map((chapter, idx) => {
+            {visibleChapters.map((chapter, idx) => {
               const isSelected = chapter.id === activeChapter.id;
               const theme = getChapterTheme(chapter.id);
+              const freq = CHAPTER_FREQUENCY[chapter.id];
+              const chapterQuizzes = highFreqOnly
+                ? chapter.quizzes.filter(
+                    (q) => getTheoryQuizFrequency(chapter.id, q.id).isHighFreq
+                  )
+                : chapter.quizzes;
               let answered = 0;
               let correct = 0;
-              for (const q of chapter.quizzes) {
+              for (const q of chapterQuizzes) {
                 const picked = quizAnswers[q.id];
                 if (picked) {
                   answered += 1;
                   if (picked === q.correctKey) correct += 1;
                 }
               }
-              const pct = Math.round((answered / chapter.quizzes.length) * 100);
+              const pct =
+                chapterQuizzes.length > 0
+                  ? Math.round((answered / chapterQuizzes.length) * 100)
+                  : 0;
               return (
                 <button
                   key={chapter.id}
@@ -220,12 +349,12 @@ export const TheoryLab: React.FC = () => {
                     <span className="font-mono-num text-[11px] font-semibold">
                       {answered > 0 ? (
                         <span className="text-[#047857] dark:text-emerald-400">
-                          {correct}/{chapter.quizzes.length}{' '}
+                          {correct}/{chapterQuizzes.length}{' '}
                           {lang === 'en' ? 'ok' : 'đúng'}
                         </span>
                       ) : (
                         <span className="opacity-70">
-                          {chapter.quizzes.length} {lang === 'en' ? 'qs' : 'câu'}
+                          {chapterQuizzes.length} {lang === 'en' ? 'qs' : 'câu'}
                         </span>
                       )}
                     </span>
@@ -236,6 +365,13 @@ export const TheoryLab: React.FC = () => {
                       en={chapter.titleEn}
                       enClassName="mt-0.5 text-xs"
                     />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${freq.badgeClass}`}
+                    >
+                      {lang === 'en' ? freq.labelEn : freq.labelVi}
+                    </span>
                   </div>
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-slate-800">
                     <div
@@ -255,15 +391,26 @@ export const TheoryLab: React.FC = () => {
             <div className={`h-1.5 w-full bg-gradient-to-r ${activeTheme.stripGradient}`} />
             <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div>
-                <span
-                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
-                >
-                  <BilingualText
-                    inline
-                    vi={activeChapter.slideRef}
-                    en={activeChapter.slideRefEn}
-                  />
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
+                  >
+                    <BilingualText
+                      inline
+                      vi={activeChapter.slideRef}
+                      en={activeChapter.slideRefEn}
+                    />
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${activeFreq.badgeClass}`}
+                  >
+                    <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    {lang === 'en' ? activeFreq.labelEn : activeFreq.labelVi}
+                    <span className="opacity-75">
+                      · {lang === 'en' ? activeFreq.detailEn : activeFreq.detailVi}
+                    </span>
+                  </span>
+                </div>
                 <h2 className="font-editorial mt-2 text-2xl font-bold text-[#131B2E] sm:text-3xl dark:text-slate-100">
                   <BilingualText vi={activeChapter.title} en={activeChapter.titleEn} />
                 </h2>
@@ -286,7 +433,7 @@ export const TheoryLab: React.FC = () => {
                   }`}
                 >
                   <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                  {lang === 'en' ? 'Key Notes' : 'Trọng tâm'} ({activeChapter.cards.length})
+                  {lang === 'en' ? 'Key Notes' : 'Trọng tâm'} ({visibleCards.length})
                 </button>
                 <button
                   type="button"
@@ -298,7 +445,7 @@ export const TheoryLab: React.FC = () => {
                   }`}
                 >
                   <ListChecks className="h-4 w-4" aria-hidden="true" />
-                  Quiz ({activeChapter.quizzes.length})
+                  Quiz ({visibleQuizzes.length})
                 </button>
               </div>
             </div>
@@ -306,7 +453,8 @@ export const TheoryLab: React.FC = () => {
 
           {subTab === 'cards' ? (
             <div className="space-y-4">
-              {activeChapter.cards.map((card, cIdx) => {
+              {visibleCards.map((card, cIdx) => {
+                const cardFreq = getTheoryCardFrequency(activeChapter.id, card.id);
                 const badge =
                   card.kind === 'trap'
                     ? {
@@ -332,12 +480,20 @@ export const TheoryLab: React.FC = () => {
                     style={{ '--stagger': Math.min(cIdx, 6) } as React.CSSProperties}
                     className="card-lift animate-stagger rounded-2xl border border-[#E6E1D8] bg-white/95 p-5 shadow-xs backdrop-blur-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900/90"
                   >
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${badge.cls}`}
-                    >
-                      {badge.icon}
-                      {badge.label}
-                    </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${badge.cls}`}
+                      >
+                        {badge.icon}
+                        {badge.label}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${cardFreq.badgeClass}`}
+                      >
+                        <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        {lang === 'en' ? cardFreq.labelEn : cardFreq.labelVi}
+                      </span>
+                    </div>
 
                     <h3 className="font-editorial mt-3 text-xl font-bold text-[#131B2E] sm:text-2xl dark:text-slate-100">
                       <BilingualText vi={card.title} en={card.titleEn} />
@@ -403,10 +559,11 @@ export const TheoryLab: React.FC = () => {
                 )}
               </div>
 
-              {activeChapter.quizzes.map((quiz, qIdx) => {
+              {visibleQuizzes.map((quiz, qIdx) => {
                 const picked = quizAnswers[quiz.id];
                 const isAnswered = Boolean(picked);
                 const isRight = picked === quiz.correctKey;
+                const qFreq = getTheoryQuizFrequency(activeChapter.id, quiz.id);
 
                 return (
                   <article
@@ -414,12 +571,20 @@ export const TheoryLab: React.FC = () => {
                     style={{ '--stagger': Math.min(qIdx, 6) } as React.CSSProperties}
                     className="animate-stagger rounded-2xl border border-[#E6E1D8] bg-white/95 p-5 shadow-xs backdrop-blur-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900/90"
                   >
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <span
-                        className={`font-mono-num rounded-lg px-2.5 py-1 text-xs font-bold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
-                      >
-                        {lang === 'en' ? `Question ${qIdx + 1}` : `Câu ${qIdx + 1}`}
-                      </span>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`font-mono-num rounded-lg px-2.5 py-1 text-xs font-bold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
+                        >
+                          {lang === 'en' ? `Question ${qIdx + 1}` : `Câu ${qIdx + 1}`}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${qFreq.badgeClass}`}
+                        >
+                          <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {lang === 'en' ? qFreq.labelEn : qFreq.labelVi}
+                        </span>
+                      </div>
                       {isAnswered && (
                         <span
                           className={`inline-flex items-center gap-1 text-xs font-semibold ${

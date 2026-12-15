@@ -141,88 +141,8 @@ export const EIGEN_DIAG_EXERCISES: ComputationExercise[] = [
   },
 
   // =========================================================================
-  // Chủ đề 10: Trị riêng & Vector riêng (cd10-q01..cd10-q25)
+  // Chủ đề 10: Trị riêng & Vector riêng (HK261)
   // =========================================================================
-  {
-    id: 'cd10-q01',
-    topic: 'eigen-diag',
-    subTopic: 'eigen-vec',
-    subTopicLabel: 'Trị riêng & Véc tơ riêng',
-    subTopicLabelEn: 'Eigenvalues & Eigenvectors',
-    methodTag: 'Vectơ riêng thực của phép quay Oxy',
-    methodTagEn: 'Real Eigenvectors of 2D Rotation',
-    difficulty: 'basic',
-    prompt:
-      'Cho ánh xạ tuyến tính $f$ là phép quay trong $Oxy$ quanh gốc $O$ ngược chiều kim đồng hồ một góc $\\varphi$. Giả sử $f$ có véctơ riêng thực. Khẳng định nào đúng?',
-    promptEn:
-      'Let $f$ be a counterclockwise rotation in $Oxy$ by angle $\\varphi$. If $f$ has a real eigenvector, which angle is possible?',
-    hint: 'Phép quay giữ nguyên phương một vector $\\neq \\vec{0}$ chỉ khi góc quay $\\varphi = k\\pi$ (ví dụ $\\varphi = \\pi$ đổi hướng $\\lambda = -1$).',
-    hintEn: 'A 2D rotation preserves a nonzero line only when $\\varphi = k\\pi$.',
-    choices: [
-      { key: 'A', content: '$\\varphi = \\pi$.' },
-      { key: 'B', content: '$\\varphi = \\frac{\\pi}{2}$.' },
-      { key: 'C', content: '$\\varphi = \\frac{\\pi}{3}$.' },
-      { key: 'D', content: '$\\varphi = \\frac{3\\pi}{2}$.' },
-    ],
-    correctKey: 'A',
-    solution:
-      'Với góc $\\varphi = \\pi$, $f(x) = -x$ nên mọi vector khác $0$ là vector riêng ứng với $\\lambda = -1$. Các góc $\\frac{\\pi}{2}, \\frac{\\pi}{3}, \\frac{3\\pi}{2}$ xoay hướng mọi vector khác $0$.',
-    solutionEn:
-      'Only at $\\varphi = \\pi$ does $f(x) = -x$ have real eigenvectors ($\\lambda = -1$); other listed angles rotate every nonzero vector off its line.',
-  },
-  {
-    id: 'cd10-q02',
-    topic: 'eigen-diag',
-    subTopic: 'eigen-vec',
-    subTopicLabel: 'Trị riêng & Véc tơ riêng',
-    subTopicLabelEn: 'Eigenvalues & Eigenvectors',
-    methodTag: 'Trị riêng của phép đối xứng qua mặt phẳng',
-    methodTagEn: 'Eigenvalues of Reflection Across a Plane',
-    difficulty: 'basic',
-    prompt:
-      'Trong $Oxyz$, cho ánh xạ tuyến tính $f$ là phép đối xứng qua mặt phẳng $(P): x + 2y - z = 0$. Tìm tất cả các trị riêng của $f$.',
-    promptEn:
-      'In $Oxyz$, let $f$ be reflection across the plane $(P): x + 2y - z = 0$. Find all eigenvalues of $f$.',
-    hint: 'Vector nằm trong $(P)$ bị giữ nguyên ($f(u) = u \\Rightarrow \\lambda = 1$); vector pháp tuyến $\\perp (P)$ bị đổi dấu ($f(n) = -n \\Rightarrow \\lambda = -1$).',
-    hintEn: 'Vectors in $(P)$ satisfy $f(u) = u$; normal vectors satisfy $f(n) = -n$.',
-    choices: [
-      { key: 'A', content: '$\\lambda_1 = 1;\\; \\lambda_2 = 0$.' },
-      { key: 'B', content: '$\\lambda_1 = 1;\\; \\lambda_2 = -1$.' },
-      { key: 'C', content: '$\\lambda_1 = 1;\\; \\lambda_2 = 2$.' },
-      { key: 'D', content: 'Không có trị riêng.', contentEn: 'No eigenvalues.' },
-    ],
-    correctKey: 'B',
-    solution:
-      'Mọi $u \\in (P)$ khác $0$ thỏa $f(u) = u$ ($\\lambda_1 = 1$); pháp tuyến $n = (1, 2, -1) \\perp (P)$ thỏa $f(n) = -n$ ($\\lambda_2 = -1$).',
-    solutionEn: 'Reflection across a plane fixes $(P)$ ($\\lambda = 1$) and negates its normal ($\\lambda = -1$).',
-  },
-  {
-    id: 'cd10-q03',
-    topic: 'eigen-diag',
-    subTopic: 'eigen-vec',
-    subTopicLabel: 'Trị riêng & Véc tơ riêng',
-    subTopicLabelEn: 'Eigenvalues & Eigenvectors',
-    methodTag: 'Véc tơ riêng của phép quay quanh trục Oz',
-    methodTagEn: 'Eigenvectors of 3D Axis Rotation',
-    difficulty: 'basic',
-    prompt:
-      'Trong $Oxyz$, cho $f$ là phép quay quanh trục $Oz$ góc $\\frac{\\pi}{3}$ ngược chiều kim đồng hồ. Tìm $m$ để $x = (1; 2; m)$ là véctơ riêng của $f$.',
-    promptEn:
-      'In $Oxyz$, let $f$ be rotation about $Oz$ by $\\frac{\\pi}{3}$. Find $m$ so that $x = (1, 2, m)$ is an eigenvector of $f$.',
-    hint: 'Phép quay quanh $Oz$ góc $\\frac{\\pi}{3}$ chỉ có các véc tơ riêng thực nằm trên trục $Oz$, tức phải có dạng $(0, 0, z)$!',
-    hintEn: 'Rotation around $Oz$ by $\\frac{\\pi}{3}$ only keeps vectors along the $Oz$-axis ($x_1 = x_2 = 0$).',
-    choices: [
-      { key: 'A', content: '$m = 0$.' },
-      { key: 'B', content: '$\\nexists m$.' },
-      { key: 'C', content: '$m = 1$.' },
-      { key: 'D', content: '$\\forall m$.' },
-    ],
-    correctKey: 'B',
-    solution:
-      'Vì tọa độ $(1, 2) \\neq (0, 0)$, hình chiếu lên $Oxy$ bị quay đi góc $\\frac{\\pi}{3}$ nên $f(1, 2, m)$ không bao giờ cùng phương với $(1, 2, m)$. Vậy $\\nexists m$.',
-    solutionEn:
-      'The $(1, 2)$ projection in $Oxy$ is rotated by $\\frac{\\pi}{3}$, so $f(1, 2, m)$ is never a multiple of $(1, 2, m)$. Thus $\\nexists m$.',
-  },
   {
     id: 'cd10-q04',
     topic: 'eigen-diag',
@@ -342,30 +262,6 @@ export const EIGEN_DIAG_EXERCISES: ComputationExercise[] = [
     solutionEn: '$AX = \\lambda X \\implies A^{100} X = \\lambda^{100} X$, so $X$ is always an eigenvector of $A^{100}$.',
   },
   {
-    id: 'cd10-q09',
-    topic: 'eigen-diag',
-    subTopic: 'eigen-vec',
-    subTopicLabel: 'Trị riêng & Véc tơ riêng',
-    subTopicLabelEn: 'Eigenvalues & Eigenvectors',
-    methodTag: 'Trị riêng của toán tử đạo hàm trên P_2[x]',
-    methodTagEn: 'Eigenvalues of Derivative Operator',
-    difficulty: 'basic',
-    prompt: 'Cho ánh xạ tuyến tính $f$ là phép lấy đạo hàm trong không gian $P_2[x]$. Tìm tất cả các trị riêng của $f$.',
-    promptEn: 'Let $f$ be the differentiation map on $P_2[x]$. Find all eigenvalues of $f$.',
-    hint: 'Nếu $p\'(x) = \\lambda p(x)$ với $\\lambda \\neq 0$ và $\\deg(p) = k \\ge 0$ thì vế trái có bậc $k - 1 < k$ (vô lý trừ khi $p = 0$!). Chỉ có $\\lambda = 0$ (ứng với đa thức hằng)!',
-    hintEn: 'If $p\'(x) = \\lambda p(x)$ with $\\lambda \\neq 0$, degrees on both sides cannot match unless $p = 0$.',
-    choices: [
-      { key: 'A', content: '$\\{0; 1\\}$.' },
-      { key: 'B', content: '$\\{0; 1; -1\\}$.' },
-      { key: 'C', content: '$\\{1; -1\\}$.' },
-      { key: 'D', content: '$\\{0\\}$.' },
-    ],
-    correctKey: 'D',
-    solution:
-      'Ma trận đạo hàm trong cơ sở $\\{1, x, x^2\\}$ là $\\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 2 \\\\ 0 & 0 & 0 \\end{bmatrix}$ (tam giác trên với đường chéo toàn $0$), nên trị riêng duy nhất là $\\lambda = 0$.',
-    solutionEn: 'The derivative matrix in $\\{1, x, x^2\\}$ is strictly upper triangular, so its only eigenvalue is $0$.',
-  },
-  {
     id: 'cd10-q10',
     topic: 'eigen-diag',
     subTopic: 'eigen-vec',
@@ -441,32 +337,6 @@ export const EIGEN_DIAG_EXERCISES: ComputationExercise[] = [
     correctKey: 'B',
     solution: '$\\det(A) = 0$ chỉ nghĩa là $0$ là trị riêng, không hề ngăn cản chéo hóa! Vì $\\operatorname{rank}(A) = 1$, $\\text{BHH}(0) = n - 1 = \\text{BĐS}(0)$ và $\\lambda = n$ có bội $1$, nên $A$ chéo hóa được. Vậy B sai.',
     solutionEn: 'Having $\\det(A) = 0$ just means $0$ is an eigenvalue; since $A$ is symmetric ($\\text{Geo}(0) = n - 1$), $A$ IS diagonalizable. Hence B is false.',
-  },
-  {
-    id: 'cd10-q13',
-    topic: 'eigen-diag',
-    subTopic: 'eigen-vec',
-    subTopicLabel: 'Trị riêng & Véc tơ riêng',
-    subTopicLabelEn: 'Eigenvalues & Eigenvectors',
-    methodTag: 'Đọc tất cả trị riêng từ Ker(f) và phương trình ảnh',
-    methodTagEn: 'Reading Eigenvalues from Kernel and Images',
-    difficulty: 'basic',
-    prompt:
-      'Cho $f: \\mathbb{R}^3 \\to \\mathbb{R}^3$, biết $\\operatorname{Ker} f = \\langle (1; 2; 1) \\rangle$, $f(2; 3; 5) = (4; 6; 10)$ và $f(3; 5; 7) = (-3; -5; -7)$. Tìm tất cả các trị riêng của $f$.',
-    promptEn:
-      'Let $f: \\mathbb{R}^3 \\to \\mathbb{R}^3$ satisfy $\\operatorname{Ker} f = \\langle (1, 2, 1) \\rangle$, $f(2, 3, 5) = (4, 6, 10)$, and $f(3, 5, 7) = (-3, -5, -7)$. Find all eigenvalues of $f$.',
-    hint: '$\\operatorname{Ker} f \\neq \\{\\vec{0}\\}$ cho $\\lambda_1 = 0$; $f(2,3,5) = 2(2,3,5)$ cho $\\lambda_2 = 2$; $f(3,5,7) = -1(3,5,7)$ cho $\\lambda_3 = -1$.',
-    hintEn: 'Note $f(1,2,1)=0$, $f(2,3,5)=2(2,3,5)$, and $f(3,5,7)=-1(3,5,7)$.',
-    choices: [
-      { key: 'A', content: '$\\{2; -1\\}$.' },
-      { key: 'B', content: '$\\{1; -1\\}$.' },
-      { key: 'C', content: '$\\{0; 1; -1\\}$.' },
-      { key: 'D', content: '$\\{0; 2; -1\\}$.' },
-    ],
-    correctKey: 'D',
-    solution:
-      'Vì $(1,2,1) \\in \\operatorname{Ker} f \\implies \\lambda_1 = 0$; $f(2,3,5) = 2(2,3,5) \\implies \\lambda_2 = 2$; $f(3,5,7) = -1(3,5,7) \\implies \\lambda_3 = -1$. Đã đủ $3$ trị riêng phân biệt của không gian $3$ chiều: $\\{0; 2; -1\\}$.',
-    solutionEn: 'The three distinct eigenvalues are $0$, $2$, and $-1$, so the spectrum is $\\{0, 2, -1\\}$.',
   },
   {
     id: 'cd10-q14',
@@ -593,32 +463,6 @@ export const EIGEN_DIAG_EXERCISES: ComputationExercise[] = [
       'For $\\lambda = 2$, eigenvectors satisfy $x_1 = x_2$ ($x_3$ free); for $\\lambda = 3$, $x_1 = 0, x_3 = 2x_2$. All columns of B are valid independent eigenvectors.',
   },
   {
-    id: 'cd10-q19',
-    topic: 'eigen-diag',
-    subTopic: 'eigen-vec',
-    subTopicLabel: 'Trị riêng & Véc tơ riêng',
-    subTopicLabelEn: 'Eigenvalues & Eigenvectors',
-    methodTag: 'Trị riêng của toán tử nhân trái trên M_2(R)',
-    methodTagEn: 'Eigenvalues of Left-Multiplication Map',
-    difficulty: 'basic',
-    prompt:
-      'Cho $f: M_2(\\mathbb{R}) \\to M_2(\\mathbb{R})$, biết $\\forall X \\in M_2(\\mathbb{R}),\\; f(X) = \\begin{bmatrix} 2 & 0 \\\\ -1 & 1 \\end{bmatrix}\\cdot X$. Tìm tất cả các trị riêng của $f$.',
-    promptEn:
-      'Let $f: M_2(\\mathbb{R}) \\to M_2(\\mathbb{R})$ be $f(X) = \\begin{bmatrix} 2 & 0 \\\\ -1 & 1 \\end{bmatrix} X$. Find all eigenvalues of $f$.',
-    hint: 'Toán tử nhân trái $L_M(X) = MX$ có cùng tập trị riêng với chính ma trận $M$!',
-    hintEn: 'Left multiplication $L_M(X) = M X$ has the exact same eigenvalues as $M$ itself.',
-    choices: [
-      { key: 'A', content: '$\\{1; 2; -1\\}$.' },
-      { key: 'B', content: '$\\{1; 2; -1; 0\\}$.' },
-      { key: 'C', content: '$\\{1; -1\\}$.' },
-      { key: 'D', content: '$\\{1; 2\\}$.' },
-    ],
-    correctKey: 'D',
-    solution:
-      'Nếu $M X = \\lambda X$ ($X \\neq 0$) thì một cột khác $0$ của $X$ là vector riêng của $M = \\begin{bmatrix} 2 & 0 \\\\ -1 & 1 \\end{bmatrix}$. Vì $M$ tam giác dưới nên trị riêng là $\\{1; 2\\}$.',
-    solutionEn: 'The eigenvalues of $L_M$ coincide with those of $M = \\begin{bmatrix} 2 & 0 \\\\ -1 & 1 \\end{bmatrix}$, namely $\\{1, 2\\}$.',
-  },
-  {
     id: 'cd10-q20',
     topic: 'eigen-diag',
     subTopic: 'diag-power',
@@ -671,33 +515,6 @@ export const EIGEN_DIAG_EXERCISES: ComputationExercise[] = [
       'Cân bằng nhóm $C$: $0.2a + 0.2b + 0.7c = c \\iff 0.2(1000 - c) = 0.3c \\iff c = 400$, suy ra $a + b = 600$.\nCân bằng nhóm $A$: $0.67a + 0.2b + 0.1(400) = a \\iff 0.2(600 - a) + 40 = 0.33a \\iff 160 = 0.53a \\implies a = \\frac{16000}{53} \\approx 301.89 \\approx 302$.',
     solutionEn:
       'Steady state gives $c = 400, a+b = 600$, and $0.2(600 - a) + 40 = 0.33a \\implies 0.53a = 160 \\implies a \\approx 302$.',
-  },
-  {
-    id: 'cd10-q22',
-    topic: 'eigen-diag',
-    subTopic: 'eigen-vec',
-    subTopicLabel: 'Trị riêng & Véc tơ riêng',
-    subTopicLabelEn: 'Eigenvalues & Eigenvectors',
-    methodTag: 'Trị riêng của ánh xạ tuyến tính trên P_1[x]',
-    methodTagEn: 'Eigenvalues of Linear Map on P_1[x]',
-    difficulty: 'medium',
-    prompt:
-      'Cho ánh xạ tuyến tính $f: P_1[x] \\to P_1[x]$, biết $f(x + 1) = 3x + 3$ và $f(2x + 1) = 11x + 13$. Tìm tất cả các trị riêng của $f$.',
-    promptEn:
-      'Let $f: P_1[x] \\to P_1[x]$ satisfy $f(x + 1) = 3x + 3$ and $f(2x + 1) = 11x + 13$. Find all eigenvalues of $f$.',
-    hint: 'Vì $f(x + 1) = 3(x + 1)$ nên có ngay $\\lambda_1 = 3$! Hãy tìm ma trận của $f$ (hoặc $\\operatorname{tr}(f)$) bằng cách tính $f(x) = f(2x+1) - f(x+1)$ và $f(1) = f(x+1) - f(x)$.',
-    hintEn: 'Note $f(x + 1) = 3(x + 1)$ gives $\\lambda_1 = 3$ immediately. Express $f$ in basis $\\{x + 1, x\\}$ or $\\{x, 1\\}$ to find $\\lambda_2$.',
-    choices: [
-      { key: 'A', content: '$\\{3; -2\\}$.' },
-      { key: 'B', content: '$\\{-3; 2\\}$.' },
-      { key: 'C', content: '$\\{-1; 2\\}$.' },
-      { key: 'D', content: '$\\{-3; 1\\}$.' },
-    ],
-    correctKey: 'A',
-    solution:
-      'Từ $f(x+1) = 3(x+1)$, lấy $f(x) = f(2x+1) - f(x+1) = 8x + 10$ và $f(1) = f(x+1) - f(x) = -5x - 7$.\nMa trận trong $\\{x, 1\\}$ là $\\begin{bmatrix} 8 & -5 \\\\ 10 & -7 \\end{bmatrix}$, có vết $= 8 - 7 = 1$. Vì $\\lambda_1 = 3$, trị riêng còn lại là $\\lambda_2 = 1 - 3 = -2$.',
-    solutionEn:
-      '$f(x) = 8x + 10$ and $f(1) = -5x - 7$, giving matrix $\\begin{bmatrix} 8 & -5 \\\\ 10 & -7 \\end{bmatrix}$ with trace $1$. Since $\\lambda_1 = 3$, $\\lambda_2 = 1 - 3 = -2$.',
   },
   {
     id: 'cd10-q23',

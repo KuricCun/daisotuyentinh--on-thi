@@ -39,22 +39,22 @@ export const COMPUTATION_CHAPTERS: ComputationChapter[] = [
   },
   {
     id: 'euclidean',
-    title: 'Không gian Euclid, Bù vuông góc & Bình phương cực tiểu',
-    titleEn: 'Euclidean Space, Orthogonal Complement & Least Squares',
+    title: 'Không gian Euclid & Phần bù vuông góc',
+    titleEn: 'Euclidean Space & Orthogonal Complement',
     subtitle:
-      '25 bài tập Chủ đề 8: tích vô hướng tổng quát, chuẩn, khoảng cách, trực giao, cơ sở F^⊥, hình chiếu và bình phương cực tiểu.',
+      '23 bài tập Chủ đề 8 chuẩn HK261: tích vô hướng tổng quát, chuẩn, khoảng cách, trực giao và bù vuông góc F^⊥.',
     subtitleEn:
-      '25 exercises from Topic 8: general inner products, norms, distances, orthogonality, F^⊥ bases, projections, and least squares.',
+      '23 exercises from Topic 8 (HK261): general inner products, norms, distances, orthogonality, and orthogonal complements F^⊥.',
     exercises: EUCLIDEAN_EXERCISES,
   },
   {
     id: 'linear-map',
-    title: 'Ánh xạ tuyến tính & Phép biến hình',
-    titleEn: 'Linear Maps & Geometric Transformations',
+    title: 'Ánh xạ tuyến tính & Phép biến hình 2D',
+    titleEn: 'Linear Maps & 2D Transformations',
     subtitle:
-      '35 bài tập Chủ đề 9: nhận biết ánh xạ tuyến tính, tìm ma trận A_E, Ker(f), Im(f), không gian bất biến và phép biến hình.',
+      '28 bài tập Chủ đề 9 chuẩn HK261: nhận biết ánh xạ tuyến tính, tìm ảnh f(x), ma trận A_E, số chiều Ker(f) & Im(f) và phép biến hình Oxy.',
     subtitleEn:
-      '35 exercises from Topic 9: linearity checks, matrix representations A_E, Ker(f), Im(f), invariant subspaces, and transforms.',
+      '28 exercises from Topic 9 (HK261): linearity checks, f(x), matrix A_E, dim(Ker f) & dim(Im f), and 2D transforms.',
     exercises: LINEAR_MAP_EXERCISES,
   },
   {
@@ -62,9 +62,9 @@ export const COMPUTATION_CHAPTERS: ComputationChapter[] = [
     title: 'Trị riêng, Véc tơ riêng & Chéo hóa',
     titleEn: 'Eigenvalues, Eigenvectors & Diagonalization',
     subtitle:
-      '30 bài tập Chủ đề 10: tính trị riêng, tìm tham số & VTR, chéo hóa P^{-1}AP, bội hình học, lũy thừa A^k và Markov dài hạn.',
+      '23 bài tập Chủ đề 10 chuẩn HK261: trị riêng – VTR của ma trận vuông, chéo hóa P^{-1}AP, lũy thừa A^k, A^{-1} và Markov dài hạn.',
     subtitleEn:
-      '30 exercises from Topic 10: eigenvalues, parametric eigenvectors, diagonalization, geometric multiplicity, matrix powers, and Markov limits.',
+      '23 exercises from Topic 10 (HK261): matrix eigenvalues & eigenvectors, diagonalization P^{-1}AP, A^k, A^{-1}, and steady-state Markov.',
     exercises: EIGEN_DIAG_EXERCISES,
   },
 ];

@@ -5,14 +5,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Flame,
   Grid2x2,
   Lightbulb,
   RotateCcw,
+  ShieldCheck,
   Sparkles,
   XCircle,
 } from 'lucide-react';
 import { COMPUTATION_CHAPTERS } from '../data/computations';
 import { getChapterTheme } from '../lib/chapterTheme';
+import { CHAPTER_FREQUENCY, getExerciseFrequency } from '../lib/examFrequency';
 import { BilingualMathText, BilingualText, useLanguage } from '../lib/i18n';
 import {
   loadComputationAnswers,
@@ -30,8 +33,11 @@ const PAGE_SIZE = 10;
 
 export const ComputationLab: React.FC = () => {
   const { lang } = useLanguage();
+  const [highFreqOnly, setHighFreqOnly] = useState<boolean>(true);
   const [selectedChapterId, setSelectedChapterId] = useState<TopicId>(
-    COMPUTATION_CHAPTERS[0].id
+    () =>
+      COMPUTATION_CHAPTERS.find((c) => CHAPTER_FREQUENCY[c.id].isHighFreq)?.id ??
+      COMPUTATION_CHAPTERS[0].id
   );
   const [selectedSubTopic, setSelectedSubTopic] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -42,23 +48,58 @@ export const ComputationLab: React.FC = () => {
   );
   const [hintVisible, setHintVisible] = useState<Record<string, boolean>>({});
 
+  const visibleChapters = useMemo(
+    () =>
+      highFreqOnly
+        ? COMPUTATION_CHAPTERS.filter((ch) => CHAPTER_FREQUENCY[ch.id].isHighFreq)
+        : COMPUTATION_CHAPTERS,
+    [highFreqOnly]
+  );
+
   const activeChapter = useMemo(
     () =>
-      COMPUTATION_CHAPTERS.find((c) => c.id === selectedChapterId) ??
+      visibleChapters.find((c) => c.id === selectedChapterId) ??
+      visibleChapters[0] ??
       COMPUTATION_CHAPTERS[0],
-    [selectedChapterId]
+    [visibleChapters, selectedChapterId]
   );
 
   const activeTheme = getChapterTheme(activeChapter.id);
+  const activeFreq = CHAPTER_FREQUENCY[activeChapter.id];
 
-  // Global stats across all 285 exercises
+  const chapterVisibleExercises = useMemo(
+    () =>
+      highFreqOnly
+        ? activeChapter.exercises.filter((ex) => getExerciseFrequency(ex).isHighFreq)
+        : activeChapter.exercises,
+    [activeChapter, highFreqOnly]
+  );
+
+  const exerciseTotals = useMemo(() => {
+    let all = 0;
+    let highFreq = 0;
+    for (const ch of COMPUTATION_CHAPTERS) {
+      all += ch.exercises.length;
+      for (const ex of ch.exercises) {
+        if (getExerciseFrequency(ex).isHighFreq) {
+          highFreq += 1;
+        }
+      }
+    }
+    return { all, highFreq };
+  }, []);
+
+  // Global stats across visible scope
   const globalStats = useMemo(() => {
     let total = 0;
     let answered = 0;
     let correct = 0;
-    for (const ch of COMPUTATION_CHAPTERS) {
-      total += ch.exercises.length;
+    for (const ch of visibleChapters) {
       for (const ex of ch.exercises) {
+        if (highFreqOnly && !getExerciseFrequency(ex).isHighFreq) {
+          continue;
+        }
+        total += 1;
         const picked = answers[ex.id];
         if (picked) {
           answered += 1;
@@ -67,15 +108,15 @@ export const ComputationLab: React.FC = () => {
       }
     }
     return { total, answered, correct };
-  }, [answers]);
+  }, [visibleChapters, highFreqOnly, answers]);
 
-  // Sub-topics available in activeChapter
+  // Sub-topics available in chapterVisibleExercises
   const subTopics = useMemo(() => {
     const map = new Map<
       string,
       { id: string; label: string; labelEn: string; count: number }
     >();
-    for (const ex of activeChapter.exercises) {
+    for (const ex of chapterVisibleExercises) {
       if (!ex.subTopic) continue;
       const existing = map.get(ex.subTopic);
       if (existing) {
@@ -90,13 +131,13 @@ export const ComputationLab: React.FC = () => {
       }
     }
     return Array.from(map.values());
-  }, [activeChapter]);
+  }, [chapterVisibleExercises]);
 
   // Exercises matching selectedSubTopic
   const subTopicFiltered = useMemo(() => {
-    if (selectedSubTopic === 'all') return activeChapter.exercises;
-    return activeChapter.exercises.filter((ex) => ex.subTopic === selectedSubTopic);
-  }, [activeChapter, selectedSubTopic]);
+    if (selectedSubTopic === 'all') return chapterVisibleExercises;
+    return chapterVisibleExercises.filter((ex) => ex.subTopic === selectedSubTopic);
+  }, [chapterVisibleExercises, selectedSubTopic]);
 
   // Status counts inside subTopicFiltered
   const statusCounts = useMemo(() => {
@@ -136,10 +177,10 @@ export const ComputationLab: React.FC = () => {
   }, [filteredExercises, safePage]);
 
   const chapterStats = useMemo(() => {
-    const total = activeChapter.exercises.length;
+    const total = chapterVisibleExercises.length;
     let answered = 0;
     let correct = 0;
-    for (const ex of activeChapter.exercises) {
+    for (const ex of chapterVisibleExercises) {
       const picked = answers[ex.id];
       if (picked) {
         answered += 1;
@@ -147,7 +188,23 @@ export const ComputationLab: React.FC = () => {
       }
     }
     return { total, answered, correct };
-  }, [activeChapter, answers]);
+  }, [chapterVisibleExercises, answers]);
+
+  const handleToggleHighFreq = () => {
+    setHighFreqOnly((prev) => {
+      const next = !prev;
+      if (next && !CHAPTER_FREQUENCY[selectedChapterId].isHighFreq) {
+        const firstHigh = COMPUTATION_CHAPTERS.find(
+          (ch) => CHAPTER_FREQUENCY[ch.id].isHighFreq
+        );
+        if (firstHigh) setSelectedChapterId(firstHigh.id);
+      }
+      return next;
+    });
+    setSelectedSubTopic('all');
+    setStatusFilter('all');
+    setPage(1);
+  };
 
   const handleSelectChapter = (chapterId: TopicId) => {
     setSelectedChapterId(chapterId);
@@ -177,7 +234,7 @@ export const ComputationLab: React.FC = () => {
   const handleResetChapter = () => {
     setAnswers((prev) => {
       const next = { ...prev };
-      for (const ex of activeChapter.exercises) {
+      for (const ex of chapterVisibleExercises) {
         delete next[ex.id];
       }
       saveComputationAnswers(next);
@@ -248,6 +305,44 @@ export const ComputationLab: React.FC = () => {
                 en="Filter by sub-topic or mastery status, toggle method hints, and verify step-by-step solutions."
               />
             </p>
+
+            {/* HK261 High-Frequency Filter Toggle */}
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                data-testid="comp-highfreq-toggle"
+                aria-pressed={highFreqOnly}
+                onClick={handleToggleHighFreq}
+                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all active:scale-[0.98] ${
+                  highFreqOnly
+                    ? 'bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 shadow-md shadow-rose-950/30 ring-1 ring-white/40'
+                    : 'bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25'
+                }`}
+              >
+                <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? 'High-Freq Exam Only (>50%)'
+                    : 'Chỉ hiện dạng ra thi (>50%)'}
+                </span>
+                <span
+                  className={`font-mono-num rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                    highFreqOnly
+                      ? 'bg-slate-950/20 text-slate-950'
+                      : 'bg-white/20 text-white'
+                  }`}
+                >
+                  {highFreqOnly
+                    ? `${exerciseTotals.highFreq}/${exerciseTotals.all}`
+                    : `${exerciseTotals.all}`}
+                </span>
+              </button>
+
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-300/30 backdrop-blur-xs">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {lang === 'en' ? 'HK261 Syllabus Aligned' : 'Chuẩn giảm tải HK261'}
+              </span>
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-4 rounded-2xl border border-white/25 bg-slate-950/45 p-4 text-xs shadow-lg backdrop-blur-md lg:w-80">
@@ -303,23 +398,42 @@ export const ComputationLab: React.FC = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start">
         {/* Chapter Selector */}
         <aside className="rounded-2xl border border-[#E6E1D8] bg-white/95 p-3 shadow-xs backdrop-blur-xs lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900/90">
-          <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
-            {lang === 'en' ? '6 Chapters' : '6 Chuyên đề bài tập'}
+          <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+            <span className="text-xs font-bold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
+              {visibleChapters.length}{' '}
+              {lang === 'en' ? 'Chapters' : 'Chuyên đề'}
+            </span>
+            <span className="rounded-full bg-[#EFF4FF] px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:bg-sky-950/60 dark:text-sky-300">
+              {highFreqOnly
+                ? lang === 'en'
+                  ? '>50% Exam'
+                  : 'Trọng tâm thi'
+                : lang === 'en'
+                  ? 'All'
+                  : 'Tất cả'}
+            </span>
           </div>
           <div className="space-y-1.5">
-            {COMPUTATION_CHAPTERS.map((chapter, idx) => {
+            {visibleChapters.map((chapter, idx) => {
               const isSelected = chapter.id === activeChapter.id;
               const theme = getChapterTheme(chapter.id);
+              const freq = CHAPTER_FREQUENCY[chapter.id];
+              const chExercises = highFreqOnly
+                ? chapter.exercises.filter((ex) => getExerciseFrequency(ex).isHighFreq)
+                : chapter.exercises;
               let answered = 0;
               let correct = 0;
-              for (const ex of chapter.exercises) {
+              for (const ex of chExercises) {
                 const picked = answers[ex.id];
                 if (picked) {
                   answered += 1;
                   if (picked === ex.correctKey) correct += 1;
                 }
               }
-              const pct = Math.round((answered / chapter.exercises.length) * 100);
+              const pct =
+                chExercises.length > 0
+                  ? Math.round((answered / chExercises.length) * 100)
+                  : 0;
 
               return (
                 <button
@@ -339,12 +453,12 @@ export const ComputationLab: React.FC = () => {
                     <span className="font-mono-num text-[11px] font-semibold">
                       {answered > 0 ? (
                         <span className="text-[#047857] dark:text-emerald-400">
-                          {correct}/{chapter.exercises.length}{' '}
+                          {correct}/{chExercises.length}{' '}
                           {lang === 'en' ? 'ok' : 'đúng'}
                         </span>
                       ) : (
                         <span className="opacity-70">
-                          {chapter.exercises.length} {lang === 'en' ? 'ex' : 'bài'}
+                          {chExercises.length} {lang === 'en' ? 'ex' : 'bài'}
                         </span>
                       )}
                     </span>
@@ -355,6 +469,13 @@ export const ComputationLab: React.FC = () => {
                       en={chapter.titleEn}
                       enClassName="mt-0.5 text-xs"
                     />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${freq.badgeClass}`}
+                    >
+                      {lang === 'en' ? freq.labelEn : freq.labelVi}
+                    </span>
                   </div>
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-slate-800">
                     <div
@@ -376,15 +497,26 @@ export const ComputationLab: React.FC = () => {
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="max-w-2xl">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
-                  >
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    <span className="font-mono-num">
-                      {activeChapter.exercises.length}{' '}
-                      {lang === 'en' ? 'exercises' : 'bài tập'}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
+                    >
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      <span className="font-mono-num">
+                        {chapterVisibleExercises.length}{' '}
+                        {lang === 'en' ? 'exercises' : 'bài tập'}
+                      </span>
                     </span>
-                  </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${activeFreq.badgeClass}`}
+                    >
+                      <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {lang === 'en' ? activeFreq.labelEn : activeFreq.labelVi}
+                      <span className="opacity-75">
+                        · {lang === 'en' ? activeFreq.detailEn : activeFreq.detailVi}
+                      </span>
+                    </span>
+                  </div>
                   <h2 className="font-editorial mt-2 text-2xl font-bold text-[#131B2E] sm:text-3xl dark:text-slate-100">
                     <BilingualText
                       vi={activeChapter.title}
@@ -450,7 +582,7 @@ export const ComputationLab: React.FC = () => {
                         : 'bg-[#F3EFE8] text-[#4B5568] hover:text-[#131B2E] dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
-                    {lang === 'en' ? 'All topics' : 'Tất cả'} ({activeChapter.exercises.length})
+                    {lang === 'en' ? 'All topics' : 'Tất cả'} ({chapterVisibleExercises.length})
                   </button>
                   {subTopics.map((sub) => {
                     const isSub = selectedSubTopic === sub.id;
@@ -587,6 +719,7 @@ export const ComputationLab: React.FC = () => {
                 const isRight = picked === ex.correctKey;
                 const isHintShown = Boolean(hintVisible[ex.id]);
                 const diff = diffBadge(ex.difficulty);
+                const exFreq = getExerciseFrequency(ex);
 
                 return (
                   <article
@@ -601,6 +734,12 @@ export const ComputationLab: React.FC = () => {
                           className={`font-mono-num rounded-lg px-2.5 py-1 text-xs font-bold ${activeTheme.badgeBg} ${activeTheme.badgeText}`}
                         >
                           {lang === 'en' ? `Ex ${displayIndex}` : `Bài ${displayIndex}`}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${exFreq.badgeClass}`}
+                        >
+                          <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {lang === 'en' ? exFreq.labelEn : exFreq.labelVi}
                         </span>
                         {ex.subTopicLabel && (
                           <span className="rounded-full bg-[#F3EFE8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5568] dark:bg-slate-800 dark:text-slate-300">

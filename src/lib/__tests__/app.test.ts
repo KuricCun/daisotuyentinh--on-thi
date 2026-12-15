@@ -8,6 +8,7 @@ import {
 } from '../../data/exams/translations_en';
 import { COMPUTATION_CHAPTERS } from '../../data/computations';
 import { THEORY_CHAPTERS } from '../../data/theory';
+import { getExerciseFrequency, getTheoryQuizFrequency } from '../examFrequency';
 import { gradeExam } from '../scoring';
 import {
   COMPUTATION_KEY,
@@ -199,10 +200,10 @@ describe('Exam Bank & Theory Data Integrity + KaTeX Validation', () => {
     }
   });
 
-  it('covers 6 chapters in computation drills (285 exercises total) with unique IDs, circuit diagrams, and valid VI + EN KaTeX', () => {
+  it('covers 6 chapters in computation drills (269 exercises total, HK261 aligned) with unique IDs, circuit diagrams, and valid VI + EN KaTeX', () => {
     expect(COMPUTATION_CHAPTERS).toHaveLength(6);
     expect(COMPUTATION_CHAPTERS.map((c) => c.exercises.length)).toEqual([
-      100, 40, 55, 25, 35, 30,
+      100, 40, 55, 23, 28, 23,
     ]);
     const seenIds = new Set<string>();
     const seenCircuits = new Set<string>();
@@ -229,13 +230,55 @@ describe('Exam Bank & Theory Data Integrity + KaTeX Validation', () => {
         }
       }
     }
-    expect(totalDrills).toBe(285);
+    expect(totalDrills).toBe(269);
     expect(Array.from(seenCircuits).sort()).toEqual([
       'cd5-q24',
       'cd5-q25',
       'cd5-q26',
       'cd5-q27',
     ]);
+  });
+
+  it('excludes HK261 reduced items and counts high-frequency (>50%) quizzes and exercises accurately', () => {
+    const reducedIds = [
+      'comp-eu-4',
+      'comp-eu-5',
+      'cd9-q09',
+      'cd9-q10',
+      'cd9-q11',
+      'cd9-q12',
+      'cd9-q20',
+      'cd9-q24',
+      'cd9-q27',
+      'cd10-q01',
+      'cd10-q02',
+      'cd10-q03',
+      'cd10-q09',
+      'cd10-q13',
+      'cd10-q19',
+      'cd10-q22',
+    ];
+    const allIds = new Set(
+      COMPUTATION_CHAPTERS.flatMap((c) => c.exercises.map((ex) => ex.id))
+    );
+    for (const rid of reducedIds) {
+      expect(allIds.has(rid)).toBe(false);
+    }
+
+    const highFreqQuizCount = THEORY_CHAPTERS.reduce(
+      (acc, ch) =>
+        acc +
+        ch.quizzes.filter((q) => getTheoryQuizFrequency(ch.id, q.id).isHighFreq).length,
+      0
+    );
+    expect(highFreqQuizCount).toBe(72);
+
+    const highFreqExerciseCount = COMPUTATION_CHAPTERS.reduce(
+      (acc, ch) =>
+        acc + ch.exercises.filter((ex) => getExerciseFrequency(ex).isHighFreq).length,
+      0
+    );
+    expect(highFreqExerciseCount).toBe(156);
   });
 });
 

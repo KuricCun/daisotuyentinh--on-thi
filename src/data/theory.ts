@@ -699,15 +699,19 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       {
         id: 'vs-card-4',
         kind: 'concept',
-        title: 'Không gian con, Không gian nghiệm & Tổng – Giao',
-        titleEn: 'Subspaces, Null Space & Sum/Intersection Dimensions',
-        body: '$W \\neq \\emptyset$ là không gian con khi và chỉ khi $0 \\in W$ và đóng với cộng + nhân vô hướng. Không gian nghiệm $\\operatorname{Null}(A) = \\{x \\mid Ax = 0\\}$ có $\\dim = n - \\operatorname{rank}(A)$.',
+        title: 'Không gian con, Không gian nghiệm $N(A)$ & Hạng họ véc tơ',
+        titleEn: 'Subspaces, Null Space $N(A)$ & Vector Rank',
+        body: '$W \\neq \\emptyset$ là không gian con khi và chỉ khi $0 \\in W$ và đóng với phép cộng + nhân vô hướng. Không gian nghiệm $N(A) = \\{x \\in \\mathbb{R}^n \\mid Ax = 0\\}$ luôn có số chiều $\\dim N(A) = n - \\operatorname{rank}(A)$. Hạng của họ véc tơ $S$ bằng số chiều của $\\langle S \\rangle$ (tính bằng số hàng khác $0$ sau khi xếp thành hàng và đưa về bậc thang).',
         bodyEn:
-          'A nonempty $W$ is a subspace iff it is closed under addition and scalar multiplication (so $0 \\in W$). The null space $\\operatorname{Null}(A)$ has dimension $n - \\operatorname{rank}(A)$.',
+          'A nonempty subset $W$ is a subspace iff it is closed under addition and scalar multiplication (hence $0 \\in W$). The null space $N(A) = \\{x \\mid Ax = 0\\}$ has dimension $n - \\operatorname{rank}(A)$, and $\\operatorname{rank}(S) = \\dim\\langle S \\rangle$.',
         formula:
-          '$$\\dim(F + G) = \\dim F + \\dim G - \\dim(F \\cap G), \\qquad F \\equiv G \\iff \\dim F = \\dim G \\text{ và } G \\subset F$$',
+          '$$\\dim N(A) = n - \\operatorname{rank}(A), \\qquad \\operatorname{rank}(S) = \\dim\\langle S \\rangle$$',
         formulaEn:
-          '$$\\dim(F + G) = \\dim F + \\dim G - \\dim(F \\cap G), \\qquad F = G \\iff \\dim F = \\dim G \\text{ and } G \\subset F$$',
+          '$$\\dim N(A) = n - \\operatorname{rank}(A), \\qquad \\operatorname{rank}(S) = \\dim\\langle S \\rangle$$',
+        trapNote:
+          'Theo nội dung giảm tải HK261: KHÔNG thi phần Tổng và Giao của hai không gian con ($F + G$, $F \\cap G$).',
+        trapNoteEn:
+          'Per HK261 syllabus reductions: Sum and Intersection of two subspaces ($F + G$, $F \\cap G$) are NOT tested.',
       },
     ],
     quizzes: [
@@ -777,19 +781,19 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       },
       {
         id: 'vs-q5',
-        prompt: 'Trong không gian $V$ chiều hữu hạn, hai không gian con $F, G$ có $\\dim F = 3$, $\\dim G = 3$ và $\\dim(F + G) = 4$. Tính $\\dim(F \\cap G)$.',
-        promptEn: 'In a finite-dimensional space $V$, subspaces $F, G$ have $\\dim F = 3$, $\\dim G = 3$, and $\\dim(F + G) = 4$. Find $\\dim(F \\cap G)$.',
+        prompt: 'Trong $\\mathbb{R}^3$, cho họ $S = \\{v_1, v_2, v_3, v_4\\}$ có hạng $\\operatorname{rank}(S) = 3$. Kết luận nào sau đây ĐÚNG?',
+        promptEn: 'In $\\mathbb{R}^3$, let $S = \\{v_1, v_2, v_3, v_4\\}$ have $\\operatorname{rank}(S) = 3$. Which statement is TRUE?',
         choices: [
-          { key: 'A', content: '$1$.' },
-          { key: 'B', content: '$2$.' },
-          { key: 'C', content: '$3$.' },
-          { key: 'D', content: '$0$.' },
+          { key: 'A', content: '$S$ là một cơ sở của $\\mathbb{R}^3$.', contentEn: '$S$ is a basis of $\\mathbb{R}^3$.' },
+          { key: 'B', content: '$S$ là tập sinh của $\\mathbb{R}^3$ nhưng phụ thuộc tuyến tính.', contentEn: '$S$ spans $\\mathbb{R}^3$ but is linearly dependent.' },
+          { key: 'C', content: '$S$ độc lập tuyến tính nhưng không sinh $\\mathbb{R}^3$.', contentEn: '$S$ is linearly independent but does not span $\\mathbb{R}^3$.' },
+          { key: 'D', content: '$S$ không phải là tập sinh của $\\mathbb{R}^3$.', contentEn: '$S$ does not span $\\mathbb{R}^3$.' },
         ],
         correctKey: 'B',
         explanation:
-          '$\\dim(F \\cap G) = \\dim F + \\dim G - \\dim(F + G) = 3 + 3 - 4 = 2$.',
+          'Vì $\\dim \\langle S \\rangle = \\operatorname{rank}(S) = 3 = \\dim \\mathbb{R}^3$ nên $S$ sinh toàn bộ $\\mathbb{R}^3$. Tuy nhiên $S$ có $4 > 3$ véc tơ nên luôn phụ thuộc tuyến tính (không thể là cơ sở).',
         explanationEn:
-          '$\\dim(F \\cap G) = \\dim F + \\dim G - \\dim(F + G) = 3 + 3 - 4 = 2$.',
+          'Since $\\dim\\langle S \\rangle = \\operatorname{rank}(S) = 3 = \\dim\\mathbb{R}^3$, $S$ spans $\\mathbb{R}^3$; having $4 > 3$ vectors makes $S$ linearly dependent.',
       },
       {
         id: 'vs-q6',
@@ -905,35 +909,35 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       },
       {
         id: 'vs-q13',
-        prompt: 'Cho $\\dim F = 2$, $\\dim G = 3$ trong $V = \\mathbb{R}^4$. Khẳng định nào về số chiều của giao $F \\cap G$ là ĐÚNG?',
-        promptEn: 'Given $\\dim F = 2$ and $\\dim G = 3$ in $\\mathbb{R}^4$, which constraint on $\\dim(F \\cap G)$ MUST hold?',
+        prompt: 'Cho $E = \\{e_1, e_2, \\dots, e_n\\}$ và $F$ là hai cơ sở của $\\mathbb{R}^n$ (xếp cột thành ma trận $E, F$). Ma trận $A$ chuyển cơ sở từ $E$ sang $F$ được định nghĩa và tính như thế nào?',
+        promptEn: 'Let $E = \\{e_1, \\dots, e_n\\}$ and $F$ be two bases of $\\mathbb{R}^n$ (columns of $E, F$). How is the change-of-basis matrix $A$ from $E$ to $F$ defined and computed?',
         choices: [
-          { key: 'A', content: '$\\dim(F \\cap G) = 0$.' },
-          { key: 'B', content: '$\\dim(F \\cap G) \\ge 1$.' },
-          { key: 'C', content: '$\\dim(F \\cap G) = 3$.' },
-          { key: 'D', content: '$\\dim(F \\cap G) \\le 0$.' },
-        ],
-        correctKey: 'B',
-        explanation:
-          'Vì $F + G \\subset \\mathbb{R}^4$ nên $\\dim(F + G) \\le 4$. Do đó $\\dim(F \\cap G) = 2 + 3 - \\dim(F + G) \\ge 5 - 4 = 1$.',
-        explanationEn:
-          'Because $\\dim(F + G) \\le 4$, $\\dim(F \\cap G) = 2 + 3 - \\dim(F + G) \\ge 1$.',
-      },
-      {
-        id: 'vs-q14',
-        prompt: 'Trong $\\mathbb{R}^n$, nếu $V = F \\oplus G$ (tổng trực tiếp), điều kiện tương đương là:',
-        promptEn: 'In $\\mathbb{R}^n$, when is $V = F \\oplus G$ a direct sum?',
-        choices: [
-          { key: 'A', content: '$F + G = V$ và $F \\cap G = \\{0\\}$.' },
-          { key: 'B', content: '$F \\cup G = V$ và $F \\cap G = \\emptyset$.' },
-          { key: 'C', content: '$\\dim F = \\dim G$.' },
-          { key: 'D', content: '$F + G = V$ và $F \\perp G$ (chỉ cần đúng 1 trong 2).', contentEn: 'Only $F + G = V$ is needed.' },
+          { key: 'A', content: 'Cột $j$ của $A$ là tọa độ $[e_j]_F$, suy ra $A = F^{-1} E$ và $[x]_F = A [x]_E$.', contentEn: 'Column $j$ of $A$ is $[e_j]_F$, so $A = F^{-1} E$ and $[x]_F = A [x]_E$.' },
+          { key: 'B', content: 'Cột $j$ của $A$ là tọa độ $[f_j]_E$, suy ra $A = E^{-1} F$ và $[x]_F = A [x]_E$.', contentEn: 'Column $j$ of $A$ is $[f_j]_E$, so $A = E^{-1} F$ and $[x]_F = A [x]_E$.' },
+          { key: 'C', content: 'Hàng $j$ của $A$ là tọa độ $[e_j]_F$, suy ra $A = E F^{-1}$.', contentEn: 'Row $j$ of $A$ is $[e_j]_F$, so $A = E F^{-1}$.' },
+          { key: 'D', content: 'Cột $j$ của $A$ là $e_j - f_j$, suy ra $A = E - F$.', contentEn: 'Column $j$ of $A$ is $e_j - f_j$, so $A = E - F$.' },
         ],
         correctKey: 'A',
         explanation:
-          'Định nghĩa tổng trực tiếp $V = F \\oplus G$: mọi véc tơ biểu diễn duy nhất dạng $f + g$, tương đương $F + G = V$ và $F \\cap G = \\{0\\}$ (chú ý $0$ luôn nằm trong cả $F$ và $G$ nên giao không bao giờ là $\\emptyset$).',
+          'Theo định nghĩa giáo trình MT1007: chuyển từ $E$ sang $F$ thì cột $j$ của $A$ là tọa độ $[e_j]_F = F^{-1} e_j$, nên $A = F^{-1} E$ và $F[x]_F = E[x]_E \\Rightarrow [x]_F = A[x]_E$.',
         explanationEn:
-          'Direct sum requires $F + G = V$ and $F \\cap G = \\{0\\}$ (two subspaces always share $0$, never $\\emptyset$).',
+          'Column $j$ of $A$ is $[e_j]_F = F^{-1} e_j$, giving $A = F^{-1} E$ and $[x]_F = A[x]_E$.',
+      },
+      {
+        id: 'vs-q14',
+        prompt: 'Cho $3$ véc tơ $M = \\{v_1, v_2, v_3\\} \\subset \\mathbb{R}^3$ và ma trận $A$ nhận $v_1, v_2, v_3$ làm $3$ cột. Điều kiện cần và đủ để $M$ là một cơ sở của $\\mathbb{R}^3$ là:',
+        promptEn: 'Let $A$ be the $3\\times 3$ matrix with columns $v_1, v_2, v_3 \\in \\mathbb{R}^3$. A necessary and sufficient condition for $M = \\{v_1, v_2, v_3\\}$ to be a basis of $\\mathbb{R}^3$ is:',
+        choices: [
+          { key: 'A', content: '$\\det(A) = 0$.' },
+          { key: 'B', content: '$\\operatorname{rank}(A) = 2$.' },
+          { key: 'C', content: '$\\det(A) \\neq 0$.' },
+          { key: 'D', content: 'Tổng ba cột bằng $0$.', contentEn: 'The sum of the three columns is $0$.' },
+        ],
+        correctKey: 'C',
+        explanation:
+          'Vì số véc tơ bằng đúng số chiều $3$, $M$ là cơ sở khi và chỉ khi $M$ độc lập tuyến tính, tương đương $\\operatorname{rank}(A) = 3 \\iff \\det(A) \\neq 0$.',
+        explanationEn:
+          'With $3 = \\dim \\mathbb{R}^3$ vectors, $M$ is a basis iff the columns are linearly independent, i.e., $\\det(A) \\neq 0$.',
       },
       {
         id: 'vs-q15',
@@ -957,12 +961,12 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
     id: 'euclidean',
     slideRef: 'Chủ đề 8 · Henly Course',
     slideRefEn: 'Topic 8 · Henly Course',
-    title: 'Không gian Euclid & Hình chiếu vuông góc',
-    titleEn: 'Euclidean Spaces & Orthogonal Projections',
+    title: 'Không gian Euclid & Phần bù vuông góc',
+    titleEn: 'Euclidean Spaces & Orthogonal Complement',
     subtitle:
-      'Tiên đề tích vô hướng, tiêu chuẩn Sylvester, độ dài, góc, bù vuông góc $F^\\perp$, hình chiếu và bình phương cực tiểu.',
+      'Tiên đề tích vô hướng, tiêu chuẩn Sylvester, độ dài, khoảng cách giữa 2 véc tơ, góc và phần bù vuông góc $F^\\perp$.',
     subtitleEn:
-      'Inner product axioms, Sylvester criterion, norms, angles, orthogonal complement $F^\\perp$, projections, and least squares.',
+      'Inner product axioms, Sylvester criterion, norms, vector distance, angles, and orthogonal complement $F^\\perp$.',
     cards: [
       {
         id: 'eu-card-1',
@@ -995,26 +999,28 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       {
         id: 'eu-card-3',
         kind: 'concept',
-        title: 'Bù vuông góc $F^\\perp$ & Hình chiếu vuông góc $\\operatorname{proj}_F(z)$',
-        titleEn: 'Orthogonal Complement $F^\\perp$ & Orthogonal Projection',
-        body: 'Với $F = \\langle u_1, \\dots, u_k\\rangle$, véc tơ $y \\in F^\\perp \\iff (y, u_i) = 0\\; \\forall i$ (hay $F_{\\text{hàng}} M y^T = 0$). Để tìm hình chiếu $x = \\operatorname{proj}_F(z)$, ta không cần Gram–Schmidt nếu tìm trực tiếp từ 2 điều kiện:',
+        title: 'Phần bù vuông góc $F^\\perp$ & Số chiều $\\dim(F^\\perp)$',
+        titleEn: 'Orthogonal Complement $F^\\perp$ & Dimension $\\dim(F^\\perp)$',
+        body: 'Với không gian con $F = \\langle u_1, \\dots, u_k \\rangle$ trong không gian Euclid hữu hạn chiều $V$, một véc tơ $y \\in F^\\perp$ khi và chỉ khi $y$ vuông góc với mọi véc tơ sinh của $F$. Quan hệ số chiều luôn thỏa $\\dim F + \\dim F^\\perp = \\dim V$.',
         bodyEn:
-          'For $F = \\langle u_1, \\dots, u_k\\rangle$, $y \\in F^\\perp \\iff (y, u_i) = 0\\; \\forall i$. You can solve for $x = \\operatorname{proj}_F(z)$ directly via two conditions without Gram–Schmidt:',
+          'For subspace $F = \\langle u_1, \\dots, u_k \\rangle$ in a finite-dimensional Euclidean space $V$, $y \\in F^\\perp \\iff (y, u_i) = 0\\; \\forall i$, and $\\dim F + \\dim F^\\perp = \\dim V$.',
         formula:
-          '$$x = \\operatorname{proj}_F(z) \\iff \\begin{cases} x \\in F & (x = \\alpha u_1 + \\beta u_2) \\\\ z - x \\in F^\\perp & ((z - x, u_i) = 0) \\end{cases}, \\qquad \\dim F + \\dim F^\\perp = \\dim V$$',
+          '$$y \\in F^\\perp \\iff (y, u_i) = 0\\; (\\forall i = 1, \\dots, k), \\qquad \\dim(F^\\perp) = \\dim V - \\dim F$$',
+        trapNote:
+          'Theo giảm tải HK261: KHÔNG thi phần Hình chiếu vuông góc của $v$ xuống $F$ và Khoảng cách từ $v$ đến $F$ (chỉ thi phần bù vuông góc $F^\\perp$ và khoảng cách giữa hai véc tơ).',
+        trapNoteEn:
+          'Per HK261 reductions: Orthogonal projection onto $F$ and distance from $v$ to $F$ are NOT tested (focus on $F^\\perp$ and vector-to-vector distance).',
       },
       {
         id: 'eu-card-4',
         kind: 'formula',
-        title: 'Phương pháp Bình phương cực tiểu (Hồi quy dữ liệu)',
-        titleEn: 'Least Squares Method (Curve Fitting)',
-        body: 'Để khớp đường thẳng $y = ax + b$ hoặc parabol $y = ax^2 + bx + c$ đi gần nhất các điểm dữ liệu $(x_i, y_i)$ theo nghĩa tổng bình phương sai số nhỏ nhất, ta giải hệ chuẩn từ $AX \\approx B$:',
+        title: 'Tích vô hướng tích phân trên $P_n[x]$ & Bất đẳng thức Cauchy–Schwarz',
+        titleEn: 'Integral Inner Products on $P_n[x]$ & Cauchy–Schwarz',
+        body: 'Trên không gian đa thức $P_n[x]$ hoặc ma trận $M_n(\\mathbb{R})$, các bài thi hay dùng tích vô hướng tích phân $\\int_a^b f(x)g(x)\\,dx$, tích vô hướng rời rạc hoặc $\\operatorname{tr}(B^T A)$. Mọi tích vô hướng đều thỏa bất đẳng thức Cauchy–Schwarz và định lý Pythagore.',
         bodyEn:
-          'To fit a line $y = ax + b$ or quadratic $y = ax^2 + bx + c$ minimizing squared residuals on data $(x_i, y_i)$, solve the normal equation:',
+          'Exams frequently define inner products via integrals on $P_n[x]$ or trace $\\operatorname{tr}(B^T A)$ on matrices. Every inner product obeys Cauchy–Schwarz and Pythagoras.',
         formula:
-          '$$X = (A^T A)^{-1} A^T B \\quad \\text{(với hàng } i \\text{ của } A \\text{ là } [x_i,\\; 1] \\text{ hoặc } [x_i^2,\\; x_i,\\; 1]\\text{)}$$',
-        formulaEn:
-          '$$X = (A^T A)^{-1} A^T B \\quad (\\text{row } i \\text{ of } A \\text{ is } [x_i,\\; 1] \\text{ or } [x_i^2,\\; x_i,\\; 1])$$',
+          '$$(f, g) = \\int_a^b f(x)g(x)\\,dx, \\qquad |(u, v)| \\le \\|u\\|\\|v\\|, \\qquad u \\perp v \\implies \\|u \\pm v\\|^2 = \\|u\\|^2 + \\|v\\|^2$$',
       },
     ],
     quizzes: [
@@ -1084,19 +1090,19 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       },
       {
         id: 'eu-q5',
-        prompt: 'Điều kiện nào đặc trưng cho $x$ là hình chiếu vuông góc của $z$ xuống không gian con $F$?',
-        promptEn: 'Which condition characterizes $x$ as the orthogonal projection of $z$ onto subspace $F$?',
+        prompt: 'Cho không gian con $F = \\langle u_1, u_2 \\rangle$ trong không gian Euclid $V$. Điều kiện cần và đủ để véc tơ $y \\in F^\\perp$ là:',
+        promptEn: 'Let $F = \\langle u_1, u_2 \\rangle$ be a subspace of Euclidean space $V$. A necessary and sufficient condition for $y \\in F^\\perp$ is:',
         choices: [
-          { key: 'A', content: '$x \\in F^\\perp$ và $z - x \\in F$.', contentEn: '$x \\in F^\\perp$ and $z - x \\in F$.' },
-          { key: 'B', content: '$x \\in F$ và $(x, z) = 0$.', contentEn: '$x \\in F$ and $(x, z) = 0$.' },
-          { key: 'C', content: '$x \\in F$ và $z - x \\in F^\\perp$.', contentEn: '$x \\in F$ and $z - x \\in F^\\perp$.' },
-          { key: 'D', content: '$x \\perp z$ và $\\|x\\| = \\|z\\|$.', contentEn: '$x \\perp z$ and $\\|x\\| = \\|z\\|$.' },
+          { key: 'A', content: '$(y, u_1) = 0$ và $(y, u_2) = 0$.', contentEn: '$(y, u_1) = 0$ and $(y, u_2) = 0$.' },
+          { key: 'B', content: '$y = \\alpha u_1 + \\beta u_2$ với $\\alpha, \\beta \\neq 0$.', contentEn: '$y = \\alpha u_1 + \\beta u_2$ with $\\alpha, \\beta \\neq 0$.' },
+          { key: 'C', content: '$(y, u_1) + (y, u_2) = 0$.' },
+          { key: 'D', content: '$\\|y\\| = \\|u_1\\| + \\|u_2\\|$.' },
         ],
-        correctKey: 'C',
+        correctKey: 'A',
         explanation:
-          'Hình chiếu vuông góc $x = \\operatorname{proj}_F(z)$ phải nằm trong $F$ và sai số $z - x$ phải vuông góc với mọi véc tơ trong $F$ (tức $z - x \\in F^\\perp$).',
+          'Theo tính song tuyến tính, $y$ vuông góc với mọi tổ hợp tuyến tính $\\alpha u_1 + \\beta u_2 \\in F$ khi và chỉ khi $(y, u_1) = 0$ và $(y, u_2) = 0$.',
         explanationEn:
-          '$x = \\operatorname{proj}_F(z)$ must belong to $F$ and its residual $z - x$ must be orthogonal to $F$ ($z - x \\in F^\\perp$).',
+          'By linearity of the inner product, $y \\perp F$ iff $(y, u_1) = 0$ and $(y, u_2) = 0$.',
       },
       {
         id: 'eu-q6',
@@ -1116,19 +1122,19 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       },
       {
         id: 'eu-q7',
-        prompt: 'Trong công thức bình phương cực tiểu khớp hàm $y = ax + b$ qua $m$ điểm dữ liệu, nghiệm $[a, b]^T$ được tính bởi:',
-        promptEn: 'In least-squares fitting of $y = ax + b$ through $m$ data points, the optimal $[a, b]^T$ is given by:',
+        prompt: 'Trong không gian Euclid $\\mathbb{R}^4$, cho không gian con $F = \\langle (1, -2, 0, 3) \\rangle$. Số chiều của phần bù vuông góc $F^\\perp$ bằng bao nhiêu?',
+        promptEn: 'In the Euclidean space $\\mathbb{R}^4$, let $F = \\langle (1, -2, 0, 3) \\rangle$. What is $\\dim(F^\\perp)$?',
         choices: [
-          { key: 'A', content: '$A^{-1} B$.' },
-          { key: 'B', content: '$(A A^T)^{-1} A B$.' },
-          { key: 'C', content: '$(A^T A)^{-1} A^T B$.' },
-          { key: 'D', content: '$A^T (A^T A)^{-1} B$.' },
+          { key: 'A', content: '$1$.' },
+          { key: 'B', content: '$2$.' },
+          { key: 'C', content: '$3$.' },
+          { key: 'D', content: '$4$.' },
         ],
         correctKey: 'C',
         explanation:
-          'Nhân trái $A^T$ vào $AX = B$ thu được hệ phương trình chuẩn $(A^T A) X = A^T B \\Rightarrow X = (A^T A)^{-1} A^T B$.',
+          'Vì $F$ được sinh bởi $1$ véc tơ khác $0$ nên $\\dim(F) = 1$. Do đó $\\dim(F^\\perp) = \\dim \\mathbb{R}^4 - \\dim(F) = 4 - 1 = 3$.',
         explanationEn:
-          'Multiplying $AX = B$ on the left by $A^T$ gives the normal equation $(A^T A)X = A^T B \\Rightarrow X = (A^T A)^{-1} A^T B$.',
+          'Since $F$ is spanned by one nonzero vector, $\\dim(F) = 1$, so $\\dim(F^\\perp) = 4 - 1 = 3$.',
       },
       {
         id: 'eu-q8',
@@ -1180,19 +1186,19 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       },
       {
         id: 'eu-q11',
-        prompt: 'Khoảng cách ngắn nhất từ một điểm $z$ đến không gian con $F$ bằng giá trị nào?',
-        promptEn: 'The shortest distance from a vector $z$ to a subspace $F$ equals:',
+        prompt: 'Trong không gian Euclid $V$, khoảng cách $d(u, v)$ giữa hai véc tơ và góc $\\theta$ giữa hai véc tơ khác $0$ được xác định bởi:',
+        promptEn: 'In a Euclidean space $V$, the distance $d(u, v)$ and angle $\\theta$ between two nonzero vectors $u, v$ are defined by:',
         choices: [
-          { key: 'A', content: '$\\|\\operatorname{proj}_F(z)\\|$.' },
-          { key: 'B', content: '$\\|z - \\operatorname{proj}_F(z)\\|$.' },
-          { key: 'C', content: '$\\|z\\|$.' },
-          { key: 'D', content: '$\\|z + \\operatorname{proj}_F(z)\\|$.' },
+          { key: 'A', content: '$d(u, v) = |(u, v)|,\\quad \\cos\\theta = \\frac{\\|u - v\\|}{\\|u\\|\\|v\\|}$.' },
+          { key: 'B', content: '$d(u, v) = \\|u - v\\|,\\quad \\cos\\theta = \\frac{(u, v)}{\\|u\\|\\|v\\|}$.' },
+          { key: 'C', content: '$d(u, v) = \\|u\\| + \\|v\\|,\\quad \\cos\\theta = (u, v)$.' },
+          { key: 'D', content: '$d(u, v) = \\|u + v\\|,\\quad \\cos\\theta = \\frac{(u, v)}{\\|u - v\\|}$.' },
         ],
         correctKey: 'B',
         explanation:
-          'Với mọi $y \\in F$, $z - \\operatorname{proj}_F(z) \\perp (\\operatorname{proj}_F(z) - y)$, nên theo Pythagore $\\|z - y\\|^2 = \\|z - \\operatorname{proj}_F(z)\\|^2 + \\|\\operatorname{proj}_F(z) - y\\|^2 \\ge \\|z - \\operatorname{proj}_F(z)\\|^2$.',
+          'Khoảng cách giữa hai véc tơ là độ dài hiệu $\\|u - v\\| = \\sqrt{(u - v, u - v)}$, và $\\cos\\theta = \\frac{(u, v)}{\\|u\\|\\|v\\|}$ ($0 \\le \\theta \\le \\pi$).',
         explanationEn:
-          'By orthogonality and Pythagoras, $\\|z - y\\| \\ge \\|z - \\operatorname{proj}_F(z)\\|$ for all $y \\in F$.',
+          'Distance is $\\|u - v\\|$ and $\\cos\\theta = \\frac{(u, v)}{\\|u\\|\\|v\\|}$ with $0 \\le \\theta \\le \\pi$.',
       },
       {
         id: 'eu-q12',
@@ -1315,13 +1321,17 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       {
         id: 'lm-card-4',
         kind: 'formula',
-        title: 'Các phép biến hình hình học & Ánh xạ hợp $f \\circ g$',
-        titleEn: 'Geometric Maps & Composition $f \\circ g$',
-        body: 'Với phép hợp: "thực hiện $g$ trước, rồi đến $f$" ứng với $f(g(x)) = (A_f \\cdot A_g) x$ (viết từ phải sang trái). Phép chiếu hoặc đối xứng qua đường thẳng/mặt phẳng có thể tìm nhanh bằng $A = f(E)E^{-1}$ với $E$ gồm véc tơ chỉ phương (ảnh giữ nguyên) và véc tơ pháp tuyến (ảnh $= 0$ nếu chiếu, $= -n$ nếu đối xứng).',
+        title: 'Phép biến hình trên $(Oxy)$ & Ánh xạ hợp $f \\circ g$',
+        titleEn: '2D Transformations in $(Oxy)$ & Composition $f \\circ g$',
+        body: 'Với phép hợp: "thực hiện $g$ trước, rồi đến $f$" ứng với $f(g(x)) = (A_f \\cdot A_g) x$ (viết từ phải sang trái). Phép chiếu hoặc đối xứng qua đường thẳng $\\Delta$ trên $(Oxy)$ tìm nhanh bằng $A = f(E)E^{-1}$ với $E$ gồm véc tơ chỉ phương $u$ ($f(u) = u$) và véc tơ pháp tuyến $n$ ($f(n) = 0$ nếu chiếu, $= -n$ nếu đối xứng).',
         bodyEn:
-          'Applying $g$ then $f$ is $(f \\circ g)(x) = (A_f \\cdot A_g)x$. Projections and reflections across lines/planes are fast via $A = f(E)E^{-1}$ using direction vectors ($f(u)=u$) and normal vectors ($f(n)=0$ for projection, $f(n)=-n$ for reflection).',
+          'Applying $g$ then $f$ is $(f \\circ g)(x) = (A_f \\cdot A_g)x$. Projections and reflections across a 2D line are fast via $A = f(E)E^{-1}$ using a direction vector ($f(u)=u$) and normal vector ($f(n)=0$ for projection, $f(n)=-n$ for reflection).',
         formula:
-          '$$R_\\alpha = \\begin{bmatrix} \\cos\\alpha & -\\sin\\alpha \\\\ \\sin\\alpha & \\cos\\alpha \\end{bmatrix}, \\qquad R_{Oy}(\\alpha) = \\begin{bmatrix} \\cos\\alpha & 0 & \\sin\\alpha \\\\ 0 & 1 & 0 \\\\ -\\sin\\alpha & 0 & \\cos\\alpha \\end{bmatrix}, \\qquad A_{f \\circ g} = A_f \\cdot A_g$$',
+          '$$R_\\alpha = \\begin{bmatrix} \\cos\\alpha & -\\sin\\alpha \\\\ \\sin\\alpha & \\cos\\alpha \\end{bmatrix}, \\qquad S_k = \\begin{bmatrix} 1 & k \\\\ 0 & 1 \\end{bmatrix}, \\qquad A_{f \\circ g} = A_f \\cdot A_g$$',
+        trapNote:
+          'Theo giảm tải HK261: KHÔNG thi các phép biến hình trong không gian 3 chiều $Oxyz$ và KHÔNG thi tìm cơ sở của $\\ker(f),\\; \\operatorname{Im}(f)$ (chỉ thi tìm $\\dim\\ker(f),\\; \\dim\\operatorname{Im}(f)$).',
+        trapNoteEn:
+          'Per HK261 reductions: 3D transformations in $Oxyz$ and finding bases of $\\ker(f)$ or $\\operatorname{Im}(f)$ are NOT tested (only dimensions $\\dim\\ker(f),\\; \\dim\\operatorname{Im}(f)$).',
       },
     ],
     quizzes: [
@@ -1391,19 +1401,19 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       },
       {
         id: 'lm-q5',
-        prompt: 'Trong $\\mathbb{R}^3$, ma trận của phép quay quanh trục $Oy$ một góc $\\alpha$ ngược chiều kim đồng hồ là:',
-        promptEn: 'In $\\mathbb{R}^3$, the matrix of a counterclockwise rotation by $\\alpha$ around the $Oy$-axis is:',
+        prompt: 'Cho ánh xạ tuyến tính $f: \\mathbb{R}^2 \\to \\mathbb{R}^2$ thỏa mãn $f(1, 0) = (2, -1)$ và $f(1, 1) = (5, 3)$. Tính $f(0, 1)$.',
+        promptEn: 'Let $f: \\mathbb{R}^2 \\to \\mathbb{R}^2$ be linear with $f(1, 0) = (2, -1)$ and $f(1, 1) = (5, 3)$. Find $f(0, 1)$.',
         choices: [
-          { key: 'A', content: '$\\begin{bmatrix} \\cos\\alpha & 0 & -\\sin\\alpha \\\\ 0 & 1 & 0 \\\\ \\sin\\alpha & 0 & \\cos\\alpha \\end{bmatrix}$.' },
-          { key: 'B', content: '$\\begin{bmatrix} \\cos\\alpha & 0 & \\sin\\alpha \\\\ 0 & 1 & 0 \\\\ -\\sin\\alpha & 0 & \\cos\\alpha \\end{bmatrix}$.' },
-          { key: 'C', content: '$\\begin{bmatrix} 1 & 0 & 0 \\\\ 0 & \\cos\\alpha & -\\sin\\alpha \\\\ 0 & \\sin\\alpha & \\cos\\alpha \\end{bmatrix}$.' },
-          { key: 'D', content: '$\\begin{bmatrix} \\cos\\alpha & -\\sin\\alpha & 0 \\\\ \\sin\\alpha & \\cos\\alpha & 0 \\\\ 0 & 0 & 1 \\end{bmatrix}$.' },
+          { key: 'A', content: '$(7, 2)$.' },
+          { key: 'B', content: '$(3, 4)$.' },
+          { key: 'C', content: '$(-3, -4)$.' },
+          { key: 'D', content: '$(2, 3)$.' },
         ],
         correctKey: 'B',
         explanation:
-          'Khi quay quanh trục $Oy$, chiều dương từ $Oz$ sang $Ox$ (theo quy tắc bàn tay phải), nên $R_{Oy}(\\alpha)$ có $+\\sin\\alpha$ ở hàng 1 cột 3 và $-\\sin\\alpha$ ở hàng 3 cột 1.',
+          'Biểu diễn $(0, 1) = (1, 1) - (1, 0)$. Theo tính chất tuyến tính: $f(0, 1) = f(1, 1) - f(1, 0) = (5, 3) - (2, -1) = (3, 4)$.',
         explanationEn:
-          'Around $Oy$, positive orientation moves $Oz$ toward $Ox$, placing $+\\sin\\alpha$ at $(1, 3)$ and $-\\sin\\alpha$ at $(3, 1)$.',
+          'Since $(0, 1) = (1, 1) - (1, 0)$, linearity gives $f(0, 1) = (5, 3) - (2, -1) = (3, 4)$.',
       },
       {
         id: 'lm-q6',
@@ -1819,19 +1829,19 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
       },
       {
         id: 'ed-q12',
-        prompt: 'Loại ma trận thực nào dưới đây LUÔN chéo hóa được (thậm chí chéo hóa trực giao bởi ma trận trực giao $P^T = P^{-1}$)?',
-        promptEn: 'Which class of real square matrices is ALWAYS diagonalizable (in fact, orthogonally diagonalizable)?',
+        prompt: 'Cho ma trận vuông $A$ có véc tơ riêng $v \\neq 0$ ứng với trị riêng $\\lambda = 3$. Tính $p(A) v$ với đa thức $p(x) = x^2 - 2x + 5$.',
+        promptEn: 'Let square matrix $A$ have eigenvector $v \\neq 0$ for $\\lambda = 3$. Compute $p(A) v$ where $p(x) = x^2 - 2x + 5$.',
         choices: [
-          { key: 'A', content: 'Ma trận tam giác trên bất kỳ.', contentEn: 'Any upper triangular matrix.' },
-          { key: 'B', content: 'Ma trận đối xứng thực ($A^T = A$).', contentEn: 'Any real symmetric matrix ($A^T = A$).' },
-          { key: 'C', content: 'Ma trận khả nghịch bất kỳ.', contentEn: 'Any invertible matrix.' },
-          { key: 'D', content: 'Ma trận phản đối xứng bất kỳ.', contentEn: 'Any skew-symmetric matrix.' },
+          { key: 'A', content: '$3v$.' },
+          { key: 'B', content: '$5v$.' },
+          { key: 'C', content: '$11v$.' },
+          { key: 'D', content: '$8v$.' },
         ],
-        correctKey: 'B',
+        correctKey: 'D',
         explanation:
-          'Theo định lý phổ, mọi ma trận đối xứng thực ($A^T = A$) đều có toàn bộ trị riêng là số thực và luôn chéo hóa trực giao được.',
+          'Vì $Av = \\lambda v$ nên $A^2 v = \\lambda^2 v$ và $(A^2 - 2A + 5I)v = (3^2 - 2\\cdot 3 + 5)v = (9 - 6 + 5)v = 8v$.',
         explanationEn:
-          'By the Spectral Theorem, every real symmetric matrix has real eigenvalues and is orthogonally diagonalizable.',
+          'Since $Av = 3v$ and $A^2 v = 9v$, $(A^2 - 2A + 5I)v = (9 - 6 + 5)v = 8v$.',
       },
       {
         id: 'ed-q13',
