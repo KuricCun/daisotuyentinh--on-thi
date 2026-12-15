@@ -99,10 +99,15 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({
     }
   };
 
+  const answeredPct =
+    exam.totalQuestions > 0
+      ? Math.round((stats.answered / exam.totalQuestions) * 100)
+      : 0;
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       {/* Sticky Sub-header */}
-      <div className="sticky top-[102px] z-20 mb-6 rounded-2xl border border-[#E6E1D8] bg-white/95 p-3.5 shadow-xs backdrop-blur-md sm:px-5 sm:py-4 lg:top-[66px] dark:border-slate-800 dark:bg-slate-900/95">
+      <div className="sticky top-[102px] z-20 mb-6 overflow-hidden rounded-2xl border border-[#E6E1D8]/90 bg-white/90 p-3.5 pb-4.5 shadow-sm backdrop-blur-xl sm:px-5 sm:py-4 sm:pb-5 lg:top-[66px] dark:border-slate-800 dark:bg-slate-900/90">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -143,13 +148,23 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#4B5568] transition-colors hover:bg-[#FAF8F5] hover:text-[#131B2E] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E1D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#4B5568] transition-all hover:bg-[#FAF8F5] hover:text-[#131B2E] active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 {lang === 'en' ? 'Reset' : 'Làm lại'}
               </button>
             )}
           </div>
+        </div>
+        {/* Live Practice Completion Bar */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-1 bg-[#F3EFE8] dark:bg-slate-800"
+        >
+          <div
+            className="h-full bg-gradient-to-r from-[#10B981] via-[#2563EB] to-[#06B6D4] transition-[width] duration-300 ease-out"
+            style={{ width: `${answeredPct}%` }}
+          />
         </div>
       </div>
 
@@ -303,11 +318,11 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({
                         if (hasAnswered) {
                           if (isThisCorrect) {
                             boxCls =
-                              'border-[#047857] bg-[#ECFDF5] text-[#131B2E] dark:border-emerald-500 dark:bg-emerald-950/45 dark:text-slate-100';
+                              'animate-pop border-[#047857] bg-[#ECFDF5] text-[#131B2E] ring-1 ring-[#047857]/20 dark:border-emerald-500 dark:bg-emerald-950/45 dark:text-slate-100';
                             keyCls = 'bg-[#047857] text-white';
                           } else if (isThisSelected) {
                             boxCls =
-                              'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] dark:border-rose-500 dark:bg-rose-950/45 dark:text-slate-100';
+                              'animate-shake border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] ring-1 ring-[#BE123C]/20 dark:border-rose-500 dark:bg-rose-950/45 dark:text-slate-100';
                             keyCls = 'bg-[#BE123C] text-white';
                           } else {
                             boxCls =
@@ -321,8 +336,8 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({
                             type="button"
                             disabled={hasAnswered}
                             onClick={() => handleSelectChoice(question, choice.key)}
-                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${boxCls} ${
-                              hasAnswered ? 'cursor-default' : ''
+                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-all ${boxCls} ${
+                              hasAnswered ? 'cursor-default' : 'active:scale-[0.995]'
                             }`}
                           >
                             <span
@@ -343,7 +358,7 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({
                     </div>
 
                     {hasAnswered && (
-                      <div className="mt-4 space-y-3">
+                      <div className="animate-stagger mt-4 space-y-3">
                         <div className="rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4 dark:border-slate-700 dark:bg-slate-800/70">
                           <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-blue-400">
                             {lang === 'en' ? 'Worked Solution' : 'Lời giải chi tiết'}
@@ -402,7 +417,7 @@ export const ExamPractice: React.FC<ExamPracticeProps> = ({
                   key={q.id}
                   type="button"
                   onClick={() => scrollToQuestion(q.number)}
-                  className={`font-mono-num flex h-9 items-center justify-center rounded-lg text-xs font-bold transition-colors ${tileCls}`}
+                  className={`font-mono-num flex h-9 items-center justify-center rounded-lg text-xs font-bold transition-all hover:scale-105 ${tileCls}`}
                 >
                   {q.number}
                 </button>

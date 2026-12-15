@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { EXAMS, getExamById } from './data/exams';
 import { LanguageProvider } from './lib/i18n';
 import { ThemeProvider } from './lib/theme';
@@ -131,66 +131,72 @@ function AppContent() {
       />
 
       <main className="pb-12">
-        {activeTab === 'exams' && (
-          <>
-            {examView.mode === 'list' && (
-              <ExamList
-                exams={EXAMS}
-                examBests={examBests}
-                examPracticeCounts={examPracticeCounts}
-                onStartExam={handleStartExam}
-                onStartPractice={handleStartPractice}
-              />
-            )}
+        <div
+          key={activeTab}
+          className="animate-stagger"
+          style={{ '--stagger': 0 } as React.CSSProperties}
+        >
+          {activeTab === 'exams' && (
+            <>
+              {examView.mode === 'list' && (
+                <ExamList
+                  exams={EXAMS}
+                  examBests={examBests}
+                  examPracticeCounts={examPracticeCounts}
+                  onStartExam={handleStartExam}
+                  onStartPractice={handleStartPractice}
+                />
+              )}
 
-            {examView.mode === 'running' && activeExam && (
-              <ExamRunner
-                key={`${activeExam.id}-${examView.attemptKey}`}
-                exam={activeExam}
-                onSubmit={(answers) => handleSubmitExam(activeExam.id, answers)}
-                onExit={() => setExamView({ mode: 'list' })}
-              />
-            )}
+              {examView.mode === 'running' && activeExam && (
+                <ExamRunner
+                  key={`${activeExam.id}-${examView.attemptKey}`}
+                  exam={activeExam}
+                  onSubmit={(answers) => handleSubmitExam(activeExam.id, answers)}
+                  onExit={() => setExamView({ mode: 'list' })}
+                />
+              )}
 
-            {examView.mode === 'practice' && activeExam && (
-              <ExamPractice
-                key={`practice-${activeExam.id}`}
-                exam={activeExam}
-                onRecordPracticeResult={handleRecordPracticeResult}
-                onExit={() => {
-                  refreshPracticeCounts();
-                  setExamView({ mode: 'list' });
-                }}
-              />
-            )}
+              {examView.mode === 'practice' && activeExam && (
+                <ExamPractice
+                  key={`practice-${activeExam.id}`}
+                  exam={activeExam}
+                  onRecordPracticeResult={handleRecordPracticeResult}
+                  onExit={() => {
+                    refreshPracticeCounts();
+                    setExamView({ mode: 'list' });
+                  }}
+                />
+              )}
 
-            {examView.mode === 'result' && activeExam && (
-              <ExamResult
-                exam={activeExam}
-                result={examView.result}
-                onRetry={() => handleStartExam(activeExam.id)}
-                onBackToList={() => setExamView({ mode: 'list' })}
-                onGoToWrongReview={() => handleSelectTab('wrong-review')}
-              />
-            )}
-          </>
-        )}
+              {examView.mode === 'result' && activeExam && (
+                <ExamResult
+                  exam={activeExam}
+                  result={examView.result}
+                  onRetry={() => handleStartExam(activeExam.id)}
+                  onBackToList={() => setExamView({ mode: 'list' })}
+                  onGoToWrongReview={() => handleSelectTab('wrong-review')}
+                />
+              )}
+            </>
+          )}
 
-        {activeTab === 'wrong-review' && (
-          <WrongReview
-            wrongBank={wrongBank}
-            onMastered={handleMasteredWrongQuestion}
-            onGoToExams={() => {
-              setExamView({ mode: 'list' });
-              handleSelectTab('exams');
-            }}
-            onGoToTheory={() => handleSelectTab('theory')}
-          />
-        )}
+          {activeTab === 'wrong-review' && (
+            <WrongReview
+              wrongBank={wrongBank}
+              onMastered={handleMasteredWrongQuestion}
+              onGoToExams={() => {
+                setExamView({ mode: 'list' });
+                handleSelectTab('exams');
+              }}
+              onGoToTheory={() => handleSelectTab('theory')}
+            />
+          )}
 
-        {activeTab === 'theory' && <TheoryLab />}
+          {activeTab === 'theory' && <TheoryLab />}
 
-        {activeTab === 'computations' && <ComputationLab />}
+          {activeTab === 'computations' && <ComputationLab />}
+        </div>
       </main>
     </div>
   );

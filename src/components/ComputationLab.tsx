@@ -21,6 +21,8 @@ import {
 } from '../lib/storage';
 import type { TopicId } from '../types/exam';
 import { CircuitDiagram } from './CircuitDiagram';
+import { HeroMathDecor } from './HeroMathDecor';
+import { ProgressRing } from './ProgressRing';
 
 type StatusFilter = 'all' | 'unanswered' | 'correct' | 'wrong';
 
@@ -219,11 +221,12 @@ export const ComputationLab: React.FC = () => {
   return (
     <section className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">
       {/* Showcase Hero Banner */}
-      <div className="hero-mesh relative mb-7 overflow-hidden rounded-3xl bg-[#1E3A8A] bg-gradient-to-br from-[#0C4A6E] via-[#1E3A8A] to-[#4F46E5] p-6 text-white shadow-lg sm:p-8">
+      <div className="hero-mesh relative mb-7 overflow-hidden rounded-3xl bg-[#0C4A6E] bg-gradient-to-br from-[#082F49] via-[#1D4ED8] to-[#4F46E5] p-6 text-white shadow-[0_20px_50px_-15px_rgba(29,78,216,0.45)] ring-1 ring-white/15 sm:p-8">
+        <HeroMathDecor variant="computations" />
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-sky-100 ring-1 ring-white/20 backdrop-blur-xs">
-              <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-sky-100 ring-1 ring-white/25 backdrop-blur-xs">
+              <Calculator className="h-3.5 w-3.5 text-cyan-200" aria-hidden="true" />
               <BilingualText
                 inline
                 variant="hero"
@@ -231,7 +234,7 @@ export const ComputationLab: React.FC = () => {
                 en={`${globalStats.total} Exercises (Topics 2–10) · Hints & Solutions`}
               />
             </span>
-            <h1 className="font-editorial mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">
+            <h1 className="font-editorial mt-3.5 text-3xl leading-tight font-bold text-white drop-shadow-xs sm:text-4xl">
               <BilingualText
                 variant="hero"
                 vi="Ôn tập bài tập tính toán từng chương"
@@ -247,36 +250,51 @@ export const ComputationLab: React.FC = () => {
             </p>
           </div>
 
-          <div className="shrink-0 rounded-2xl border border-white/20 bg-slate-950/35 p-4 text-xs backdrop-blur-md lg:w-76">
-            <div className="flex items-center justify-between text-sky-100">
-              <span className="font-semibold">
+          <div className="flex shrink-0 items-center gap-4 rounded-2xl border border-white/25 bg-slate-950/45 p-4 text-xs shadow-lg backdrop-blur-md lg:w-80">
+            <ProgressRing
+              value={globalPct}
+              size={76}
+              strokeWidth={7}
+              gradientId="comp-progress-ring"
+              fromColor="#2DD4BF"
+              toColor="#38BDF8"
+              label={
+                <span className="font-display font-mono-num text-base font-extrabold text-white">
+                  {globalPct}%
+                </span>
+              }
+              sublabel={
+                <span className="text-[9px] font-semibold tracking-wider text-sky-200 uppercase">
+                  Done
+                </span>
+              }
+            />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="text-xs font-bold text-white">
                 {lang === 'en' ? 'Overall Progress' : 'Tiến độ toàn bộ'}
-              </span>
-              <span className="font-mono-num font-bold text-white">
-                {globalStats.answered}/{globalStats.total} ({globalPct}%)
-              </span>
-            </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/15">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-sky-400 transition-all"
-                style={{ width: `${globalPct}%` }}
-              />
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-[11px] text-sky-100">
-              <span>
-                {lang === 'en' ? 'Solved correctly' : 'Làm đúng'}:{' '}
-                <strong className="font-mono-num text-emerald-300">
-                  {globalStats.correct}
-                </strong>
-              </span>
-              <span>
-                {lang === 'en' ? 'Accuracy' : 'Độ chính xác'}:{' '}
-                <strong className="font-mono-num text-white">
-                  {globalStats.answered > 0
-                    ? `${Math.round((globalStats.correct / globalStats.answered) * 100)}%`
-                    : '—'}
-                </strong>
-              </span>
+              </div>
+              <div className="font-mono-num text-sm font-bold text-sky-100">
+                {globalStats.answered}/{globalStats.total}{' '}
+                <span className="text-[11px] font-medium text-sky-200">
+                  {lang === 'en' ? 'ex' : 'bài'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/15 pt-1.5 text-[11px] text-sky-100">
+                <span>
+                  {lang === 'en' ? 'Solved' : 'Đúng'}:{' '}
+                  <strong className="font-mono-num text-emerald-300">
+                    {globalStats.correct}
+                  </strong>
+                </span>
+                <span>
+                  {lang === 'en' ? 'Acc' : 'Chuẩn'}:{' '}
+                  <strong className="font-mono-num text-white">
+                    {globalStats.answered > 0
+                      ? `${Math.round((globalStats.correct / globalStats.answered) * 100)}%`
+                      : '—'}
+                  </strong>
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -284,7 +302,7 @@ export const ComputationLab: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start">
         {/* Chapter Selector */}
-        <aside className="rounded-2xl border border-[#E6E1D8] bg-white p-3 shadow-xs lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900/90">
+        <aside className="rounded-2xl border border-[#E6E1D8] bg-white/95 p-3 shadow-xs backdrop-blur-xs lg:sticky lg:top-24 dark:border-slate-800 dark:bg-slate-900/90">
           <div className="px-2.5 py-2 text-xs font-bold tracking-wide text-[#4B5568] uppercase dark:text-slate-400">
             {lang === 'en' ? '6 Chapters' : '6 Chuyên đề bài tập'}
           </div>
@@ -338,9 +356,9 @@ export const ComputationLab: React.FC = () => {
                       enClassName="mt-0.5 text-xs"
                     />
                   </div>
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/5 dark:bg-slate-800">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-slate-800">
                     <div
-                      className={`h-full rounded-full bg-gradient-to-r ${theme.barGradient}`}
+                      className={`h-full rounded-full bg-gradient-to-r ${theme.barGradient} transition-[width] duration-500 ease-out`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -529,7 +547,7 @@ export const ComputationLab: React.FC = () => {
                           key={ex.id}
                           type="button"
                           onClick={() => handleJumpToExercise(idx, ex.id)}
-                          className={`font-mono-num h-7 min-w-[1.9rem] rounded-md border px-1.5 text-[11px] font-bold transition-all ${tileCls} ${
+                          className={`font-mono-num h-7 min-w-[1.9rem] rounded-md border px-1.5 text-[11px] font-bold transition-all hover:scale-105 ${tileCls} ${
                             onThisPage ? 'ring-2 ring-[#1D4ED8]/45 dark:ring-sky-400/60' : ''
                           }`}
                         >
@@ -574,7 +592,8 @@ export const ComputationLab: React.FC = () => {
                   <article
                     key={ex.id}
                     id={`ex-${ex.id}`}
-                    className="rounded-2xl border border-[#E6E1D8] bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900/90"
+                    style={{ '--stagger': Math.min(idxOnPage, 6) } as React.CSSProperties}
+                    className="card-lift animate-stagger rounded-2xl border border-[#E6E1D8] bg-white/95 p-5 shadow-xs backdrop-blur-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900/90"
                   >
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -664,7 +683,7 @@ export const ComputationLab: React.FC = () => {
                       </button>
 
                       {isHintShown && (
-                        <div className="mt-2 rounded-xl border border-[#B45309]/25 bg-[#FFFBEB]/70 p-3 text-xs sm:text-sm dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-100">
+                        <div className="animate-stagger mt-2 rounded-xl border border-[#B45309]/25 bg-[#FFFBEB]/80 p-3 text-xs sm:text-sm dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-100">
                           <BilingualMathText vi={ex.hint} en={ex.hintEn} />
                         </div>
                       )}
@@ -684,11 +703,11 @@ export const ComputationLab: React.FC = () => {
                         if (isAnswered) {
                           if (isThisCorrect) {
                             boxCls =
-                              'border-[#047857] bg-[#ECFDF5] text-[#131B2E] dark:border-emerald-500/60 dark:bg-emerald-950/45 dark:text-slate-100';
+                              'animate-pop border-[#047857] bg-[#ECFDF5] text-[#131B2E] ring-1 ring-[#047857]/20 dark:border-emerald-500/60 dark:bg-emerald-950/45 dark:text-slate-100';
                             keyCls = 'bg-[#047857] text-white dark:bg-emerald-600';
                           } else if (isThisSelected) {
                             boxCls =
-                              'border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] dark:border-rose-500/60 dark:bg-rose-950/45 dark:text-slate-100';
+                              'animate-shake border-[#BE123C] bg-[#FFF1F2] text-[#131B2E] ring-1 ring-[#BE123C]/20 dark:border-rose-500/60 dark:bg-rose-950/45 dark:text-slate-100';
                             keyCls = 'bg-[#BE123C] text-white dark:bg-rose-600';
                           } else {
                             boxCls =
@@ -702,8 +721,8 @@ export const ComputationLab: React.FC = () => {
                             type="button"
                             disabled={isAnswered}
                             onClick={() => handleSelectChoice(ex.id, choice.key)}
-                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${boxCls} ${
-                              isAnswered ? 'cursor-default' : ''
+                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${boxCls} ${
+                              isAnswered ? 'cursor-default' : 'active:scale-[0.995]'
                             }`}
                           >
                             <span
@@ -724,7 +743,7 @@ export const ComputationLab: React.FC = () => {
                     </div>
 
                     {isAnswered && (
-                      <div className="mt-4 rounded-xl border border-[#1D4ED8]/20 bg-[#EFF4FF]/60 p-4 dark:border-sky-500/25 dark:bg-sky-950/35">
+                      <div className="animate-stagger mt-4 rounded-xl border border-[#1D4ED8]/20 bg-[#EFF4FF]/60 p-4 dark:border-sky-500/25 dark:bg-sky-950/35">
                         <div className="mb-1 text-xs font-bold tracking-wide text-[#1D4ED8] uppercase dark:text-sky-400">
                           {lang === 'en'
                             ? 'Step-by-Step Solution'

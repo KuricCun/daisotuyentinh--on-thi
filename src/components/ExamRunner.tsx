@@ -92,6 +92,10 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
     [answers, exam.questions]
   );
   const blankCount = exam.totalQuestions - answeredCount;
+  const answeredPct =
+    exam.totalQuestions > 0
+      ? Math.round((answeredCount / exam.totalQuestions) * 100)
+      : 0;
 
   const handleToggleChoice = (questionId: string, key: ChoiceKey) => {
     setAnswers((prev) => ({
@@ -113,7 +117,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       {/* Sticky Exam Sub-header */}
-      <div className="sticky top-[102px] z-20 mb-6 rounded-2xl border border-[#E6E1D8] bg-white/95 p-3.5 shadow-xs backdrop-blur-md sm:px-5 sm:py-4 lg:top-[66px] dark:border-slate-800 dark:bg-slate-900/95">
+      <div className="sticky top-[102px] z-20 mb-6 overflow-hidden rounded-2xl border border-[#E6E1D8]/90 bg-white/90 p-3.5 pb-4.5 shadow-sm backdrop-blur-xl sm:px-5 sm:py-4 sm:pb-5 lg:top-[66px] dark:border-slate-800 dark:bg-slate-900/90">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -125,7 +129,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
                   onExit();
                 }
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-semibold text-[#4B5568] transition-colors hover:bg-[#F3EFE8] hover:text-[#131B2E] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#E6E1D8] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-semibold text-[#4B5568] transition-all hover:bg-[#F3EFE8] hover:text-[#131B2E] active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               {lang === 'en' ? 'Exit' : 'Thoát'}
@@ -151,7 +155,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
               data-testid="exam-timer"
               className={`font-mono-num inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold sm:text-base ${
                 isLowTime
-                  ? 'bg-[#FFF1F2] text-[#BE123C] ring-1 ring-[#BE123C]/30 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-500/40'
+                  ? 'animate-pulse bg-[#FFF1F2] text-[#BE123C] ring-1 ring-[#BE123C]/30 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-500/40'
                   : isWarningTime
                     ? 'bg-[#FFFBEB] text-[#B45309] ring-1 ring-[#B45309]/30 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/40'
                     : 'bg-[#F3EFE8] text-[#131B2E] dark:bg-slate-800 dark:text-slate-100'
@@ -164,12 +168,22 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
             <button
               type="button"
               onClick={() => setShowSubmitConfirm(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF]"
+              className="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#4338CA] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{lang === 'en' ? 'Submit' : 'Nộp bài'}</span>
             </button>
           </div>
+        </div>
+        {/* Live Exam Completion Bar */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-1 bg-[#F3EFE8] dark:bg-slate-800"
+        >
+          <div
+            className="h-full bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#06B6D4] transition-[width] duration-300 ease-out"
+            style={{ width: `${answeredPct}%` }}
+          />
         </div>
       </div>
 
@@ -257,9 +271,9 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => handleToggleChoice(question.id, choice.key)}
-                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${
+                            className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-all active:scale-[0.995] ${
                               isSelected
-                                ? 'border-[#1D4ED8] bg-[#EFF4FF] text-[#131B2E] dark:border-blue-500 dark:bg-blue-950/50 dark:text-slate-100'
+                                ? 'border-[#1D4ED8] bg-[#EFF4FF] text-[#131B2E] ring-1 ring-[#1D4ED8]/20 dark:border-blue-500 dark:bg-blue-950/50 dark:text-slate-100 dark:ring-blue-400/25'
                                 : 'border-[#E6E1D8] bg-[#FAF8F5]/60 text-[#131B2E] hover:border-[#1D4ED8]/50 hover:bg-white dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-blue-500/60 dark:hover:bg-slate-800'
                             }`}
                           >
@@ -319,9 +333,9 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
                         ? `Q${q.number}: Blank`
                         : `Câu ${q.number}: Chưa chọn`
                   }
-                  className={`font-mono-num flex h-9 items-center justify-center rounded-lg text-xs font-bold transition-colors ${
+                  className={`font-mono-num flex h-9 items-center justify-center rounded-lg text-xs font-bold transition-all hover:scale-105 ${
                     sel
-                      ? 'bg-[#1D4ED8] text-white'
+                      ? 'bg-gradient-to-br from-[#2563EB] to-[#4338CA] text-white shadow-xs'
                       : 'border border-[#E6E1D8] bg-[#FAF8F5] text-[#4B5568] hover:border-[#1D4ED8]/50 hover:text-[#131B2E] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-500/60 dark:hover:text-slate-100'
                   }`}
                 >
@@ -349,7 +363,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
           <button
             type="button"
             onClick={() => setShowSubmitConfirm(true)}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF]"
+            className="btn-shimmer mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#4338CA] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             <span>{lang === 'en' ? 'Submit Now' : 'Nộp bài ngay'}</span>

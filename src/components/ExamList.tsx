@@ -13,6 +13,7 @@ import {
 import { getExamMetaEn } from '../data/exams/translations_en';
 import { BilingualText, useLanguage } from '../lib/i18n';
 import type { Exam, ExamBestRecord } from '../types/exam';
+import { HeroMathDecor } from './HeroMathDecor';
 
 interface ExamListProps {
   exams: Exam[];
@@ -53,11 +54,12 @@ export const ExamList: React.FC<ExamListProps> = ({
   return (
     <section className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">
       {/* Showcase Hero Banner */}
-      <div className="hero-mesh relative mb-8 overflow-hidden rounded-3xl bg-[#1E3A8A] bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#2563EB] p-6 text-white shadow-lg sm:p-8">
+      <div className="hero-mesh relative mb-8 overflow-hidden rounded-3xl bg-[#0F172A] bg-gradient-to-br from-[#0F172A] via-[#1D4ED8] to-[#0284C7] p-6 text-white shadow-[0_20px_50px_-15px_rgba(29,78,216,0.45)] ring-1 ring-white/15 sm:p-8">
+        <HeroMathDecor variant="exams" />
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-sky-100 ring-1 ring-white/20 backdrop-blur-xs">
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-sky-100 ring-1 ring-white/25 backdrop-blur-xs">
+              <FileText className="h-3.5 w-3.5 text-sky-200" aria-hidden="true" />
               <BilingualText
                 inline
                 variant="hero"
@@ -65,7 +67,7 @@ export const ExamList: React.FC<ExamListProps> = ({
                 en="5 Official MT1007 Final Exams"
               />
             </span>
-            <h1 className="font-editorial mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">
+            <h1 className="font-editorial mt-3.5 text-3xl leading-tight font-bold text-white drop-shadow-xs sm:text-4xl">
               <BilingualText
                 variant="hero"
                 vi="Luyện đề thi Cuối kỳ Đại số tuyến tính"
@@ -92,49 +94,55 @@ export const ExamList: React.FC<ExamListProps> = ({
               )}
             </p>
 
-            {/* Quick Live Stats Strip */}
+            {/* Quick Live Stats Bento Strip */}
             <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <div className="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 backdrop-blur-xs">
-                <div className="text-[11px] font-medium text-blue-200">
-                  {lang === 'en' ? 'Total Bank' : 'Kho đề thi'}
+              <div className="rounded-2xl bg-white/12 px-3.5 py-3 ring-1 ring-white/20 backdrop-blur-sm transition-colors hover:bg-white/16">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                  <FileText className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Total Bank' : 'Kho đề thi'}</span>
                 </div>
-                <div className="font-mono-num mt-0.5 text-lg font-bold text-white">
+                <div className="font-display font-mono-num mt-1 text-xl font-extrabold text-white">
                   {exams.length}{' '}
                   <span className="text-xs font-medium text-blue-100">
                     ({totalQuestions} {lang === 'en' ? 'qs' : 'câu'})
                   </span>
                 </div>
               </div>
-              <div className="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 backdrop-blur-xs">
-                <div className="text-[11px] font-medium text-blue-200">
-                  {lang === 'en' ? 'Exams Tested' : 'Đã thi thử'}
+              <div className="rounded-2xl bg-white/12 px-3.5 py-3 ring-1 ring-white/20 backdrop-blur-sm transition-colors hover:bg-white/16">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                  <Clock className="h-3.5 w-3.5 text-indigo-300" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Exams Tested' : 'Đã thi thử'}</span>
                 </div>
-                <div className="font-mono-num mt-0.5 text-lg font-bold text-white">
+                <div className="font-display font-mono-num mt-1 text-xl font-extrabold text-white">
                   {attemptedCount}/{exams.length}
                 </div>
               </div>
-              <div className="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 backdrop-blur-xs">
-                <div className="text-[11px] font-medium text-blue-200">
-                  {lang === 'en' ? 'Practiced' : 'Câu đã luyện'}
+              <div className="rounded-2xl bg-white/12 px-3.5 py-3 ring-1 ring-white/20 backdrop-blur-sm transition-colors hover:bg-white/16">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                  <BookOpenCheck className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Practiced' : 'Câu đã luyện'}</span>
                 </div>
-                <div className="font-mono-num mt-0.5 text-lg font-bold text-white">
+                <div className="font-display font-mono-num mt-1 text-xl font-extrabold text-white">
                   {totalPracticed}/{totalQuestions}
                 </div>
               </div>
-              <div className="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15 backdrop-blur-xs">
-                <div className="text-[11px] font-medium text-blue-200">
-                  {lang === 'en' ? 'Top Score' : 'Điểm cao nhất'}
+              <div className="rounded-2xl bg-white/12 px-3.5 py-3 ring-1 ring-white/20 backdrop-blur-sm transition-colors hover:bg-white/16">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                  <Award className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Top Score' : 'Điểm cao nhất'}</span>
                 </div>
-                <div className="font-mono-num mt-0.5 text-lg font-bold text-emerald-300">
+                <div className="font-display font-mono-num mt-1 text-xl font-extrabold text-emerald-300">
                   {attemptedCount > 0 ? highestScore.toFixed(2) : '—'}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="shrink-0 rounded-2xl border border-white/20 bg-slate-950/35 px-4 py-4 text-xs text-blue-100 backdrop-blur-md sm:text-sm lg:w-72">
-            <div className="mb-2 flex items-center gap-1.5 font-semibold text-white">
-              <Scale className="h-4 w-4 text-sky-300" aria-hidden="true" />
+          <div className="shrink-0 rounded-2xl border border-white/25 bg-slate-950/45 px-5 py-4.5 text-xs text-blue-100 shadow-lg backdrop-blur-md sm:text-sm lg:w-76">
+            <div className="mb-2.5 flex items-center gap-2 font-semibold text-white">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-400/20 ring-1 ring-sky-300/35">
+                <Scale className="h-3.5 w-3.5 text-sky-200" aria-hidden="true" />
+              </span>
               <BilingualText
                 inline
                 variant="hero"
@@ -142,17 +150,17 @@ export const ExamList: React.FC<ExamListProps> = ({
                 en="MT1007 Grading Rule"
               />
             </div>
-            <ul className="space-y-1.5">
-              <li className="flex items-start gap-2">
-                <span className="font-mono-num rounded bg-emerald-500/20 px-1.5 py-0.5 font-bold text-emerald-300">
+            <ul className="space-y-2">
+              <li className="flex items-center gap-2">
+                <span className="font-mono-num min-w-[3.4rem] rounded-md bg-emerald-500/25 px-2 py-0.5 text-center font-bold text-emerald-200 ring-1 ring-emerald-400/35">
                   +10/22
                 </span>
                 <span>
                   {lang === 'en' ? 'per correct (≈ +0.45)' : 'mỗi câu đúng (≈ +0.45)'}
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="font-mono-num rounded bg-rose-500/20 px-1.5 py-0.5 font-bold text-rose-300">
+              <li className="flex items-center gap-2">
+                <span className="font-mono-num min-w-[3.4rem] rounded-md bg-rose-500/25 px-2 py-0.5 text-center font-bold text-rose-200 ring-1 ring-rose-400/35">
                   −2/22
                 </span>
                 <span>
@@ -161,8 +169,8 @@ export const ExamList: React.FC<ExamListProps> = ({
                     : 'mỗi câu sai (−1/5 điểm câu)'}
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="font-mono-num rounded bg-amber-500/20 px-1.5 py-0.5 font-bold text-amber-300">
+              <li className="flex items-center gap-2">
+                <span className="font-mono-num min-w-[3.4rem] rounded-md bg-amber-500/25 px-2 py-0.5 text-center font-bold text-amber-200 ring-1 ring-amber-400/35">
                   0
                 </span>
                 <span>
@@ -187,10 +195,17 @@ export const ExamList: React.FC<ExamListProps> = ({
           return (
             <article
               key={exam.id}
-              className="card-lift group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white shadow-xs hover:border-[#1D4ED8]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-sky-500/45"
+              style={{ '--stagger': idx } as React.CSSProperties}
+              className="card-lift animate-stagger group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E6E1D8] bg-white/95 shadow-xs backdrop-blur-xs hover:border-[#1D4ED8]/40 dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-sky-500/50"
             >
+              {/* Subtle Ambient Corner Hover Glow */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full bg-gradient-to-br ${accent} opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-15`}
+              />
+
               {/* Colored Top Strip */}
-              <div className={`h-1.5 w-full bg-gradient-to-r ${accent}`} />
+              <div className={`h-2 w-full bg-gradient-to-r ${accent}`} />
 
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
@@ -285,9 +300,9 @@ export const ExamList: React.FC<ExamListProps> = ({
                   </div>
 
                   {practiceDone > 0 && (
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3EFE8] dark:bg-slate-800">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#F3EFE8] dark:bg-slate-800">
                       <div
-                        className={`h-full rounded-full bg-gradient-to-r ${accent}`}
+                        className={`h-full rounded-full bg-gradient-to-r ${accent} transition-[width] duration-500 ease-out`}
                         style={{ width: `${practicePct}%` }}
                       />
                     </div>
@@ -297,7 +312,7 @@ export const ExamList: React.FC<ExamListProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartPractice(exam.id)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1D4ED8]/30 bg-[#EFF4FF] px-3.5 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#DBEAFE] dark:border-sky-500/35 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/60"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1D4ED8]/30 bg-[#EFF4FF] px-3.5 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-all hover:bg-[#DBEAFE] active:scale-[0.98] dark:border-sky-500/35 dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/60"
                     >
                       <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
                       <span>{lang === 'en' ? 'Practice' : 'Luyện tập'}</span>
@@ -306,7 +321,7 @@ export const ExamList: React.FC<ExamListProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartExam(exam.id)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#4338CA] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs transition-opacity hover:opacity-95"
+                      className="btn-shimmer group/cta inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#4338CA] px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:opacity-95"
                     >
                       <span>
                         {hasAttempt
@@ -317,7 +332,10 @@ export const ExamList: React.FC<ExamListProps> = ({
                             ? 'Timed Exam'
                             : 'Thi thử 70 phút'}
                       </span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </button>
                   </div>
                 </div>
