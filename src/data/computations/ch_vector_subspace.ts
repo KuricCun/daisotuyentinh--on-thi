@@ -38,8 +38,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Tìm tọa độ [x]_E',
-    methodTagEn: 'Finding Coordinates [x]_E',
+    methodTag: 'Tìm tọa độ $[x]_E$',
+    methodTagEn: 'Finding Coordinates $[x]_E$',
     difficulty: 'basic',
     prompt:
       'Trong $\\mathbb{R}^3$, cho cơ sở $E = \\{(1, 1, 0),\\; (2, 1, 1),\\; (0, 1, 2)\\}$ và véc tơ $x = (4, 4, 3)$. Tìm tọa độ $[x]_E$.',
@@ -65,8 +65,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Ma trận chuyển cơ sở P_{F <- E}',
-    methodTagEn: 'Change-of-Basis Matrix P_{F <- E}',
+    methodTag: 'Ma trận chuyển cơ sở $P_{F \\leftarrow E}$',
+    methodTagEn: 'Change-of-Basis Matrix $P_{F \\leftarrow E}$',
     difficulty: 'medium',
     prompt:
       'Trong $\\mathbb{R}^2$, cho hai cơ sở $E = \\{(1, 1),\\; (1, -1)\\}$ và $F = \\{(2, 1),\\; (1, 1)\\}$. Tìm ma trận chuyển cơ sở $P_{F \\leftarrow E}$ từ $E$ sang $F$.',
@@ -120,8 +120,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'span-rank',
     subTopicLabel: 'Tập sinh, ĐLTT & Số chiều',
     subTopicLabelEn: 'Span, Independence & Rank',
-    methodTag: 'Điều kiện tập sinh của R^3',
-    methodTagEn: 'Spanning Condition in R^3',
+    methodTag: 'Điều kiện tập sinh của $\\mathbb{R}^3$',
+    methodTagEn: 'Spanning Condition in $\\mathbb{R}^3$',
     difficulty: 'basic',
     prompt:
       'Trong $\\mathbb{R}^3$, tìm điều kiện của $m$ để $M = \\{(1, 2, 3),\\; (2, 5, 7),\\; (1, 3, m)\\}$ là một tập sinh của $\\mathbb{R}^3$.',
@@ -150,8 +150,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'span-rank',
     subTopicLabel: 'Tập sinh, ĐLTT & Số chiều',
     subTopicLabelEn: 'Span, Independence & Rank',
-    methodTag: 'Tập sinh của R^3 (4 vector)',
-    methodTagEn: 'Spanning R^3 with 4 Vectors',
+    methodTag: 'Tập sinh của $\\mathbb{R}^3$ ($4$ vector)',
+    methodTagEn: 'Spanning $\\mathbb{R}^3$ with $4$ Vectors',
     difficulty: 'basic',
     prompt:
       'Tìm tất cả giá trị của $m$ để tập $M = \\{(1, 1, 1),\\; (1, 2, 3),\\; (0, 1, 2),\\; (0, 2, m)\\}$ sinh ra $\\mathbb{R}^3$.',
@@ -177,8 +177,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'span-rank',
     subTopicLabel: 'Tập sinh, ĐLTT & Số chiều',
     subTopicLabelEn: 'Span, Independence & Rank',
-    methodTag: 'Điều kiện KHÔNG sinh ra R^3',
-    methodTagEn: 'Failure to Span R^3',
+    methodTag: 'Điều kiện KHÔNG sinh ra $\\mathbb{R}^3$',
+    methodTagEn: 'Failure to Span $\\mathbb{R}^3$',
     difficulty: 'basic',
     prompt:
       'Với giá trị nào của $m$ thì tập $M = \\{(1, 1, 1),\\; (1, 2, 3),\\; (3, 4, 5),\\; (1, 1, m)\\}$ KHÔNG sinh ra $\\mathbb{R}^3$?',
@@ -256,8 +256,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'span-rank',
     subTopicLabel: 'Tập sinh, ĐLTT & Số chiều',
     subTopicLabelEn: 'Span, Independence & Rank',
-    methodTag: 'Số chiều lớn nhất trong R^4',
-    methodTagEn: 'Maximal Dimension in R^4',
+    methodTag: 'Số chiều lớn nhất trong $\\mathbb{R}^4$',
+    methodTagEn: 'Maximal Dimension in $\\mathbb{R}^4$',
     difficulty: 'medium',
     prompt:
       'Cho $V = \\langle (1, 1, 1, 1),\\; (2, 1, 3, 0),\\; (3, 2, 1, 1),\\; (4, 3, 1, m) \\rangle$. Tìm $m$ để $\\dim(V)$ lớn nhất.',
@@ -387,8 +387,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'span-rank',
     subTopicLabel: 'Tập sinh, ĐLTT & Số chiều',
     subTopicLabelEn: 'Span, Independence & Rank',
-    methodTag: 'Vector thuộc không gian con 3 chiều trong R^4',
-    methodTagEn: 'Subspace Membership in R^4',
+    methodTag: 'Vector thuộc không gian con $3$ chiều trong $\\mathbb{R}^4$',
+    methodTagEn: 'Subspace Membership in $\\mathbb{R}^4$',
     difficulty: 'medium',
     prompt:
       'Cho $V = \\langle (1, 1, 0, 0),\\; (2, 1, -1, 3),\\; (1, 2, 0, 1),\\; (4, 5, -1, 5) \\rangle$. Tìm $m$ để $(3, -1, 2, m) \\in V$.',
@@ -523,8 +523,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Tìm tọa độ [x]_E trong R^3',
-    methodTagEn: 'Coordinates in R^3 Basis',
+    methodTag: 'Tìm tọa độ $[x]_E$ trong $\\mathbb{R}^3$',
+    methodTagEn: 'Coordinates in $\\mathbb{R}^3$ Basis',
     difficulty: 'basic',
     prompt:
       'Cho $E = \\{(1, 1, 1),\\; (1, 0, 1),\\; (-1, 0, 2)\\}$ là cơ sở của $\\mathbb{R}^3$. Tìm tọa độ của $x = (1, 4, 1)^T$ trong cơ sở $E$.',
@@ -600,8 +600,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Khôi phục vector từ tọa độ [x]_E',
-    methodTagEn: 'Reconstructing Vector from [x]_E',
+    methodTag: 'Khôi phục vector từ tọa độ $[x]_E$',
+    methodTagEn: 'Reconstructing Vector from $[x]_E$',
     difficulty: 'basic',
     prompt:
       'Trong không gian $V$, cho vector $x$ có tọa độ trong cơ sở $E = \\{e_1 + e_2 + e_3,\\; 2e_1 + 3e_2 + e_3,\\; e_1 + e_2 + 3e_3\\}$ là $(3, -4, 5)^T$. Khẳng định nào sau đây đúng?',
@@ -652,8 +652,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Ma trận chuyển cơ sở trong P_1[x]',
-    methodTagEn: 'Change-of-Basis Matrix in P_1[x]',
+    methodTag: 'Ma trận chuyển cơ sở trong $P_1[x]$',
+    methodTagEn: 'Change-of-Basis Matrix in $P_1[x]$',
     difficulty: 'medium',
     prompt:
       'Tìm ma trận chuyển cơ sở $A$ từ $E = \\{x + 1,\\; 2x + 3\\}$ sang cơ sở $F = \\{2x + 1,\\; 7x + 4\\}$.',
@@ -679,8 +679,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Tọa độ đa thức trong P_2[x]',
-    methodTagEn: 'Polynomial Coordinates in P_2[x]',
+    methodTag: 'Tọa độ đa thức trong $P_2[x]$',
+    methodTagEn: 'Polynomial Coordinates in $P_2[x]$',
     difficulty: 'medium',
     prompt:
       'Cho $E = \\{x^2 + 2x + 1,\\; 2x^2 + x + 3,\\; -x^2 - x\\}$ là cơ sở của $P_2[x]$. Tìm tọa độ của $p(x) = -x^2 + 7x - 2$ trong cơ sở $E$.',
@@ -706,8 +706,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Tọa độ trong R^4 dạng tam giác',
-    methodTagEn: 'Coordinates in Triangular R^4 Basis',
+    methodTag: 'Tọa độ trong $\\mathbb{R}^4$ dạng tam giác',
+    methodTagEn: 'Coordinates in Triangular $\\mathbb{R}^4$ Basis',
     difficulty: 'basic',
     prompt:
       'Trong $\\mathbb{R}^4$ cho cơ sở $E = \\{(0,0,0,1),\\; (0,0,1,-1),\\; (0,1,-2,1),\\; (1,-3,3,-1)\\}$. Tìm tọa độ của $v = (0, 3, -4, 5)$ trong cơ sở $E$.',
@@ -758,8 +758,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Đổi tọa độ giữa hai cơ sở của P_2[x]',
-    methodTagEn: 'Change of Coordinates in P_2[x]',
+    methodTag: 'Đổi tọa độ giữa hai cơ sở của $P_2[x]$',
+    methodTagEn: 'Change of Coordinates in $P_2[x]$',
     difficulty: 'basic',
     prompt:
       'Biết tọa độ $p(x)$ trong cơ sở $E = \\{1,\\; 1 - x,\\; (1 - x)^2\\}$ là $(1, -1, 1)^T$. Tìm tọa độ $p(x)$ trong cơ sở $F = \\{x^2,\\; 2x,\\; x + 1\\}$.',
@@ -785,8 +785,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Khai triển Taylor tại x = 1 trong P_3[x]',
-    methodTagEn: 'Taylor Basis Coordinates in P_3[x]',
+    methodTag: 'Khai triển Taylor tại $x = 1$ trong $P_3[x]$',
+    methodTagEn: 'Taylor Basis Coordinates in $P_3[x]$',
     difficulty: 'basic',
     prompt:
       'Trong không gian $P_3[x]$ cho cơ sở $E = \\{1,\\; x - 1,\\; (x - 1)^2,\\; (x - 1)^3\\}$ và $p(x) = 3x^2 - 4x + 5$. Tìm $[p(x)]_E$.',
@@ -811,7 +811,7 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Tọa độ trong không gian ma trận M_2(R)',
+    methodTag: 'Tọa độ trong không gian ma trận $M_2(\\mathbb{R})$',
     methodTagEn: 'Matrix Space Coordinates',
     difficulty: 'medium',
     prompt:
@@ -839,7 +839,7 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
     methodTag: 'Đổi tọa độ giữa hai cơ sở E -> F',
-    methodTagEn: 'Converting Coordinates [x]_E to [x]_F',
+    methodTagEn: 'Converting Coordinates $[x]_E$ to $[x]_F$',
     difficulty: 'medium',
     prompt:
       'Trong $\\mathbb{R}^3$, cho $E = \\{(1,1,2),\\; (1,1,1),\\; (1,2,1)\\}$ và $F = \\{(1,1,1),\\; (1,1,0),\\; (1,0,1)\\}$. Biết $[x]_E = (2, 3, -4)^T$. Tìm $[x]_F$.',
@@ -865,7 +865,7 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Tìm đa thức p(x) từ tọa độ [p(x)]_E',
+    methodTag: 'Tìm đa thức $p(x)$ từ tọa độ $[p(x)]_E$',
     methodTagEn: 'Polynomial from Coordinates',
     difficulty: 'basic',
     prompt:
@@ -892,7 +892,7 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
     methodTag: 'Đổi tọa độ từ cơ sở F sang cơ sở E',
-    methodTagEn: 'Coordinates Between Two R^3 Bases',
+    methodTagEn: 'Coordinates Between Two $\\mathbb{R}^3$ Bases',
     difficulty: 'medium',
     prompt:
       'Tìm tọa độ vector $x$ trong cơ sở $E = \\{(1,1,1),\\; (2,1,1),\\; (1,2,1)\\}$, biết tọa độ vector $x$ trong cơ sở $F = \\{(1,1,0),\\; (1,0,1),\\; (1,1,1)\\}$ là $(2, 3, 1)^T$.',
@@ -918,8 +918,8 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     subTopic: 'coords',
     subTopicLabel: 'Tọa độ & Chuyển cơ sở',
     subTopicLabelEn: 'Coordinates & Change of Basis',
-    methodTag: 'Ma trận chuyển cơ sở P_{F <- E} trong R^3',
-    methodTagEn: '3x3 Change-of-Basis Matrix P_{F <- E}',
+    methodTag: 'Ma trận chuyển cơ sở $P_{F \\leftarrow E}$ trong $\\mathbb{R}^3$',
+    methodTagEn: '$3\\times 3$ Change-of-Basis Matrix $P_{F \\leftarrow E}$',
     difficulty: 'medium',
     prompt:
       'Cho cơ sở $E = \\{(1,1,1),\\; (2,1,1),\\; (1,2,1)\\}$ và cơ sở $F = \\{(1,0,1),\\; (0,1,1),\\; (1,1,1)\\}$. Tìm ma trận chuyển cơ sở từ $E$ sang $F$.',
@@ -1049,7 +1049,7 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
     difficulty: 'medium',
     prompt: 'Cho $M = \\{x, y, z, t\\}$ là tập sinh của $V$, biết $\\{x, y, z\\}$ độc lập tuyến tính. Khẳng định nào sau đây LUÔN đúng?',
     promptEn: 'Let $M = \\{x, y, z, t\\}$ span $V$ and $\\{x, y, z\\}$ be linearly independent. Which statement is ALWAYS true?',
-    hint: 'Chú ý $t$ có thể ĐLTT với $\\{x, y, z\\}$ ($\dim V = 4$) hoặc phụ thuộc ($\dim V = 3$)! Không có khẳng định nào trong A, B, C luôn đúng.',
+    hint: 'Chú ý $t$ có thể ĐLTT với $\\{x, y, z\\}$ ($\\dim V = 4$) hoặc phụ thuộc ($\\dim V = 3$)! Không có khẳng định nào trong A, B, C luôn đúng.',
     hintEn: 'Note $t$ could be independent ($\\dim V = 4$) or dependent ($\\dim V = 3$). Check whether any of A, B, C must always hold!',
     choices: [
       { key: 'A', content: 'Hạng của $\\{x, y, z, 2x + y - z\\}$ bằng $4$.', contentEn: 'Rank of $\\{x, y, z, 2x+y-z\\}$ is $4$.' },
@@ -1243,7 +1243,7 @@ export const VECTOR_SUBSPACE_EXERCISES: ComputationExercise[] = [
       'Cho $V$ có chiều bằng $3$, biết $\\{x, y\\}$ độc lập tuyến tính và $z$ không là tổ hợp tuyến tính của $x, y$. Khẳng định nào sau đây đúng?',
     promptEn:
       'Given $\\dim(V) = 3$, $\\{x, y\\}$ linearly independent, and $z \\notin \\langle x, y \\rangle$, which statement is true?',
-    hint: '$\\{x, y, z\\}$ là cơ sở của $V$. Kiểm tra từng lựa chọn xem $3$ vector có độc lập tuyến tính ($\det \\neq 0$) không!',
+    hint: '$\\{x, y, z\\}$ là cơ sở của $V$. Kiểm tra từng lựa chọn xem $3$ vector có độc lập tuyến tính ($\\det \\neq 0$) không!',
     hintEn: '$\\{x, y, z\\}$ is a basis of $V$. Check which choice has nonzero determinant!',
     choices: [
       { key: 'A', content: '$\\{x, y, 2x - 3y\\}$ sinh ra không gian $3$ chiều.', contentEn: '$\\{x, y, 2x-3y\\}$ spans a $3$D space.' },

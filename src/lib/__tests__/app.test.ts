@@ -8,6 +8,7 @@ import {
 } from '../../data/exams/translations_en';
 import { COMPUTATION_CHAPTERS } from '../../data/computations';
 import { THEORY_CHAPTERS } from '../../data/theory';
+import { renderMathTextToHtml } from '../../components/MathText';
 import { getExerciseFrequency, getTheoryQuizFrequency } from '../examFrequency';
 import { gradeExam } from '../scoring';
 import {
@@ -55,6 +56,20 @@ function assertAllLatexValid(label: string, text: string | undefined): void {
   });
   if (stripped.includes('$')) {
     throw new Error(`Unmatched '$' found in ${label}: ${text}`);
+  }
+}
+
+function assertCleanFormatting(label: string, text: string | undefined): void {
+  if (!text) return;
+  assertAllLatexValid(label, text);
+  if (/[\t\f\r\x08]/.test(text)) {
+    throw new Error(`Control escape char (likely single backslash) in ${label}: ${text}`);
+  }
+  const stripped = text
+    .replace(/\$\$([\s\S]*?)\$\$/g, ' ')
+    .replace(/\$([^$\n]+?)\$/g, ' ');
+  if (/[\^_\\]/.test(stripped)) {
+    throw new Error(`Unwrapped math syntax outside $...$ in ${label}: ${stripped}`);
   }
 }
 
@@ -150,13 +165,19 @@ describe('Exam Bank & Theory Data Integrity + KaTeX Validation', () => {
       expect(ch.cards.length).toBeGreaterThanOrEqual(4);
       expect(ch.quizzes).toHaveLength(15);
       totalQuizzes += ch.quizzes.length;
+      assertCleanFormatting(`${ch.id}/title`, ch.title);
+      assertCleanFormatting(`${ch.id}/titleEn`, ch.titleEn);
+      assertCleanFormatting(`${ch.id}/subtitle`, ch.subtitle);
+      assertCleanFormatting(`${ch.id}/subtitleEn`, ch.subtitleEn);
       for (const card of ch.cards) {
-        assertAllLatexValid(`${card.id}/body`, card.body);
-        assertAllLatexValid(`${card.id}/bodyEn`, card.bodyEn);
+        assertCleanFormatting(`${card.id}/title`, card.title);
+        assertCleanFormatting(`${card.id}/titleEn`, card.titleEn);
+        assertCleanFormatting(`${card.id}/body`, card.body);
+        assertCleanFormatting(`${card.id}/bodyEn`, card.bodyEn);
         assertAllLatexValid(`${card.id}/formula`, card.formula);
         assertAllLatexValid(`${card.id}/formulaEn`, card.formulaEn);
-        assertAllLatexValid(`${card.id}/trapNote`, card.trapNote);
-        assertAllLatexValid(`${card.id}/trapNoteEn`, card.trapNoteEn);
+        assertCleanFormatting(`${card.id}/trapNote`, card.trapNote);
+        assertCleanFormatting(`${card.id}/trapNoteEn`, card.trapNoteEn);
       }
       for (const quiz of ch.quizzes) {
         expect(quiz.choices).toHaveLength(4);
@@ -210,6 +231,10 @@ describe('Exam Bank & Theory Data Integrity + KaTeX Validation', () => {
     let totalDrills = 0;
     for (const ch of COMPUTATION_CHAPTERS) {
       totalDrills += ch.exercises.length;
+      assertCleanFormatting(`${ch.id}/title`, ch.title);
+      assertCleanFormatting(`${ch.id}/titleEn`, ch.titleEn);
+      assertCleanFormatting(`${ch.id}/subtitle`, ch.subtitle);
+      assertCleanFormatting(`${ch.id}/subtitleEn`, ch.subtitleEn);
       for (const ex of ch.exercises) {
         expect(seenIds.has(ex.id)).toBe(false);
         seenIds.add(ex.id);
@@ -218,15 +243,17 @@ describe('Exam Bank & Theory Data Integrity + KaTeX Validation', () => {
         }
         expect(ex.choices).toHaveLength(4);
         expect(ex.choices.some((c) => c.key === ex.correctKey)).toBe(true);
-        assertAllLatexValid(`${ex.id}/prompt`, ex.prompt);
-        assertAllLatexValid(`${ex.id}/promptEn`, ex.promptEn);
-        assertAllLatexValid(`${ex.id}/hint`, ex.hint);
-        assertAllLatexValid(`${ex.id}/hintEn`, ex.hintEn);
-        assertAllLatexValid(`${ex.id}/solution`, ex.solution);
-        assertAllLatexValid(`${ex.id}/solutionEn`, ex.solutionEn);
+        assertCleanFormatting(`${ex.id}/methodTag`, ex.methodTag);
+        assertCleanFormatting(`${ex.id}/methodTagEn`, ex.methodTagEn);
+        assertCleanFormatting(`${ex.id}/prompt`, ex.prompt);
+        assertCleanFormatting(`${ex.id}/promptEn`, ex.promptEn);
+        assertCleanFormatting(`${ex.id}/hint`, ex.hint);
+        assertCleanFormatting(`${ex.id}/hintEn`, ex.hintEn);
+        assertCleanFormatting(`${ex.id}/solution`, ex.solution);
+        assertCleanFormatting(`${ex.id}/solutionEn`, ex.solutionEn);
         for (const c of ex.choices) {
-          assertAllLatexValid(`${ex.id}/${c.key}`, c.content);
-          assertAllLatexValid(`${ex.id}/${c.key}-en`, c.contentEn);
+          assertCleanFormatting(`${ex.id}/${c.key}`, c.content);
+          assertCleanFormatting(`${ex.id}/${c.key}-en`, c.contentEn);
         }
       }
     }
@@ -279,6 +306,16 @@ describe('Exam Bank & Theory Data Integrity + KaTeX Validation', () => {
       0
     );
     expect(highFreqExerciseCount).toBe(156);
+  });
+
+  it('renders inline LaTeX titles cleanly via renderMathTextToHtml without leaving raw $', () => {
+    const html = renderMathTextToHtml(
+      'Tọa độ $[x]_E$ & Ma trận chuyển cơ sở $P_{F \\leftarrow E}$'
+    );
+    expect(html).toContain('class="katex"');
+    expect(html).toContain('class="katex-html"');
+    expect(html).toContain('←');
+    expect(html).not.toContain('$');
   });
 });
 

@@ -1564,14 +1564,14 @@ export const THEORY_CHAPTERS: TheoryChapter[] = [
         prompt: 'Cho toán tử tuyến tính $f: \\mathbb{R}^n \\to \\mathbb{R}^n$ có $\\operatorname{Im}(f) = \\mathbb{R}^n$ (toàn ánh). Khẳng định nào sau đây ĐÚNG?',
         promptEn: 'For a linear operator $f: \\mathbb{R}^n \\to \\mathbb{R}^n$, if $f$ is surjective ($\\operatorname{Im}(f) = \\mathbb{R}^n$), which holds?',
         choices: [
-          { key: 'A', content: '$f$ đồng thời là đơn ánh và là song ánh ($\det A \\neq 0$).', contentEn: '$f$ is also injective and bijective ($\det A \\neq 0$).' },
+          { key: 'A', content: '$f$ đồng thời là đơn ánh và là song ánh ($\\det A \\neq 0$).', contentEn: '$f$ is also injective and bijective ($\\det A \\neq 0$).' },
           { key: 'B', content: '$\\dim \\ker(f) \\ge 1$.' },
           { key: 'C', content: '$f$ chưa chắc đơn ánh.', contentEn: '$f$ may not be injective.' },
           { key: 'D', content: '$A$ không khả nghịch.', contentEn: '$A$ is not invertible.' },
         ],
         correctKey: 'A',
         explanation:
-          'Khi không gian nguồn và đích cùng số chiều $n < \\infty$, $\\dim \\ker(f) = n - \\dim \\operatorname{Im}(f) = n - n = 0$, nên toàn ánh $\\iff$ đơn ánh $\\iff$ song ánh ($\det A \\neq 0$).',
+          'Khi không gian nguồn và đích cùng số chiều $n < \\infty$, $\\dim \\ker(f) = n - \\dim \\operatorname{Im}(f) = n - n = 0$, nên toàn ánh $\\iff$ đơn ánh $\\iff$ song ánh ($\\det A \\neq 0$).',
         explanationEn:
           'For a linear map between equal finite dimensions $n$, $\\dim\\ker(f) = n - n = 0$, so surjective $\\iff$ injective $\\iff$ invertible.',
       },

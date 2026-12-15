@@ -63,6 +63,10 @@ interface BilingualTextProps {
   variant?: 'default' | 'hero';
 }
 
+function renderTextWithMath(text: string): React.ReactNode {
+  return text.includes('$') ? <MathText text={text} inline /> : text;
+}
+
 export const BilingualText: React.FC<BilingualTextProps> = ({
   vi,
   en,
@@ -75,16 +79,17 @@ export const BilingualText: React.FC<BilingualTextProps> = ({
   const hasDistinctEn = Boolean(en && en.trim() !== '' && en.trim() !== vi.trim());
 
   if (lang === 'en') {
-    return <span className={className}>{hasDistinctEn ? en : vi}</span>;
+    const activeText = hasDistinctEn ? (en as string) : vi;
+    return <span className={className}>{renderTextWithMath(activeText)}</span>;
   }
 
   if (lang === 'bilingual' && hasDistinctEn) {
     if (inline) {
       return (
         <span className={className}>
-          {vi}{' '}
+          {renderTextWithMath(vi)}{' '}
           <span className={variant === 'hero' ? 'opacity-85' : 'opacity-70'}>
-            / {en}
+            / {renderTextWithMath(en as string)}
           </span>
         </span>
       );
@@ -95,13 +100,15 @@ export const BilingualText: React.FC<BilingualTextProps> = ({
         : 'mt-1 block border-l-2 border-[#1D4ED8]/30 pl-2.5 text-[0.9em] font-normal text-[#4B5568] dark:border-sky-400/40 dark:text-slate-400';
     return (
       <span className={`block ${className}`}>
-        <span className="block">{vi}</span>
-        <span className={`${subBlockCls} ${enClassName}`}>{en}</span>
+        <span className="block">{renderTextWithMath(vi)}</span>
+        <span className={`${subBlockCls} ${enClassName}`}>
+          {renderTextWithMath(en as string)}
+        </span>
       </span>
     );
   }
 
-  return <span className={className}>{vi}</span>;
+  return <span className={className}>{renderTextWithMath(vi)}</span>;
 };
 
 interface BilingualMathTextProps {

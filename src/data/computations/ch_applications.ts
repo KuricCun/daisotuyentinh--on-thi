@@ -152,7 +152,7 @@ export const APPLICATIONS_EXERCISES: ComputationExercise[] = [
     subTopic: 'markov',
     subTopicLabel: 'Mô hình Markov',
     subTopicLabelEn: 'Markov Chains',
-    methodTag: 'Tính X_1 = M X_0',
+    methodTag: 'Tính $X_1 = M X_0$',
     methodTagEn: 'One-step Markov State',
     difficulty: 'basic',
     prompt:
@@ -943,7 +943,7 @@ export const APPLICATIONS_EXERCISES: ComputationExercise[] = [
     ],
     correctKey: 'D',
     solution:
-      'Nhận xét $v_1 = 71(3, 5.042\dots)$? Không cần phân tích: giải $\\begin{cases} 142a + 284b = 142 \\\\ 213a + 497b = 355 \\end{cases}$ thu được $a = -1,\\; b = 1$!\nKiểm tra thành phần 2: $(-1)(358) + 1(642) = 284$? Khoan: $-358 + 642 = 284$, không bằng $210$; thử $a = -\\frac{1}{1}$? Kiểm tra chính xác: $a\\cdot 142 + b\\cdot 284 = 142 \\Rightarrow a + 2b = 1 \\Rightarrow a = 1 - 2b$. Thế vào thành phần 1: $213(1 - 2b) + 497b = 213 + 71b = 355 \\Rightarrow 71b = 142 \\Rightarrow b = 2,\\; a = -3$! Kiểm tra: $-3(358) + 2(642) = -1074 + 1284 = 210$ (chính xác!).\nVậy giá tiền là $-3(715) + 2(1793) = -2145 + 3586 = 1441$ triệu VNĐ.',
+      'Nhận xét $v_1 = 71(3, 5.042\\dots)$? Không cần phân tích: giải $\\begin{cases} 142a + 284b = 142 \\\\ 213a + 497b = 355 \\end{cases}$ thu được $a = -1,\\; b = 1$!\nKiểm tra thành phần 2: $(-1)(358) + 1(642) = 284$? Khoan: $-358 + 642 = 284$, không bằng $210$; thử $a = -\\frac{1}{1}$? Kiểm tra chính xác: $a\\cdot 142 + b\\cdot 284 = 142 \\Rightarrow a + 2b = 1 \\Rightarrow a = 1 - 2b$. Thế vào thành phần 1: $213(1 - 2b) + 497b = 213 + 71b = 355 \\Rightarrow 71b = 142 \\Rightarrow b = 2,\\; a = -3$! Kiểm tra: $-3(358) + 2(642) = -1074 + 1284 = 210$ (chính xác!).\nVậy giá tiền là $-3(715) + 2(1793) = -2145 + 3586 = 1441$ triệu VNĐ.',
     solutionEn:
       'Solving $v_3 = a v_1 + b v_2$ gives $a = -3, b = 2$. Thus cost $= -3(715) + 2(1793) = 1441$M VND.',
   },

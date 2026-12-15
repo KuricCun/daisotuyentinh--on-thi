@@ -4,6 +4,7 @@ import katex from 'katex';
 interface MathTextProps {
   text: string;
   className?: string;
+  inline?: boolean;
 }
 
 type Segment =
@@ -62,7 +63,7 @@ function escapeHtml(raw: string): string {
 function formatPlainText(raw: string): string {
   // Support minimal **bold** emphasis inside text segments cleanly
   const escaped = escapeHtml(raw);
-  const withBold = escaped.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[#131B2E]">$1</strong>');
+  const withBold = escaped.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold">$1</strong>');
   return withBold.replace(/\n/g, '<br />');
 }
 
@@ -85,15 +86,17 @@ export function renderMathTextToHtml(text: string): string {
     .join('');
 }
 
-export const MathText: React.FC<MathTextProps> = React.memo(({ text, className = '' }) => {
-  const html = useMemo(() => renderMathTextToHtml(text), [text]);
+export const MathText: React.FC<MathTextProps> = React.memo(
+  ({ text, className = '', inline = false }) => {
+    const html = useMemo(() => renderMathTextToHtml(text), [text]);
 
-  return (
-    <span
-      className={`leading-relaxed break-words ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-});
+    return (
+      <span
+        className={`${inline ? '' : 'leading-relaxed '}break-words ${className}`}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
+);
 
 MathText.displayName = 'MathText';
